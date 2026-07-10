@@ -1,0 +1,14 @@
+{
+  "extends": "@workspace/typescript-config/react-library.json",
+  "compilerOptions": {
+    "moduleResolution": "Bundler",
+    "module": "ESNext",
+    "paths": {
+      "@workspace/components/*": ["./src/*"],
+      "@workspace/ui": ["../ui/src/components/*"],
+      "@workspace/ui/*": ["../ui/src/components/*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["node_modules", "dist"]
+}

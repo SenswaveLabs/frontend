@@ -1,0 +1,46 @@
+{
+  "name": "web",
+  "version": "0.0.1",
+  "dependencies": {
+    "@hookform/resolvers": "5.9.1",
+    "@microsoft/signalr": "10.0.11",
+    "@vis.gl/react-maplibre": "8.1.2",
+    "@workspace/components": "workspace:*",
+    "@workspace/stores": "workspace:*",
+    "@workspace/types": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "@workspace/utils": "workspace:*",
+    "lucide-react": "1.39.0",
+    "luxon": "3.7.2",
+    "maplibre-gl": "6.6.0",
+    "next": "16.3.4",
+    "next-themes": "0.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-hook-form": "7.87.0",
+    "sonner": "2.0.8",
+    "swr": "2.5.1",
+    "zod": "4.5.4",
+    "zustand": "5.0.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/luxon": "3.7.5",
+    "@types/node": "26.4.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@workspace/typescript-config": "workspace:*",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  },
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "clear": "rm -rf .next .turbo",
+    "dev": "next dev --port 3000",
+    "start": "next start --port 3000",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module"
+}

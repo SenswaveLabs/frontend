@@ -1,0 +1,29 @@
+{
+  "name": "senswave-frontend",
+  "version": "0.0.1",
+  "devDependencies": {
+    "@biomejs/biome": "2.5.11",
+    "@workspace/typescript-config": "workspace:*",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "syncpack": "15.3.3",
+    "turbo": "2.10.12",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@11.11.0",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "clear": "turbo run clear && turbo clear",
+    "dev": "turbo run dev",
+    "format": "biome check --write",
+    "lint": "biome check",
+    "prod": "pnpm clear && turbo run start",
+    "start": "turbo run start",
+    "test": "turbo run test",
+    "sync": "syncpack lint",
+    "typecheck": "turbo run typecheck"
+  }
+}

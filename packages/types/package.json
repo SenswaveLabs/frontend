@@ -1,0 +1,17 @@
+{
+  "name": "@workspace/types",
+  "version": "0.0.0",
+  "devDependencies": {
+    "@workspace/typescript-config": "workspace:*",
+    "typescript": "7.0.2"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "private": true,
+  "scripts": {
+    "clear": "rm -rf .turbo",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@workspace/utils",
+  "version": "0.0.0",
+  "dependencies": {
+    "@workspace/types": "workspace:*",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.4.1",
+    "@workspace/typescript-config": "workspace:*",
+    "typescript": "7.0.2"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "private": true,
+  "scripts": {
+    "clear": "rm -rf .turbo",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module"
+}

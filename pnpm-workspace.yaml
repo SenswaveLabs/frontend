@@ -1,0 +1,14 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
+  msw: false
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - lucide-react@1.24.0
+
+saveExact: true
