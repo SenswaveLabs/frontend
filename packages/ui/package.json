@@ -28,6 +28,7 @@
     "typescript": "7.0.2"
   },
   "exports": {
+    "./brand.css": "./src/styles/brand.css",
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
     "./lib/*": "./src/lib/*.ts",

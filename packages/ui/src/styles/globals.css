@@ -48,35 +48,6 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: var(--font-sans);
-
-  --animate-text-slide: text-slide 5s cubic-bezier(0.83, 0, 0.17, 1) infinite;
-  --animate-float-slow: float 5s ease-in-out infinite;
-  --animate-float-delayed: float 5s ease-in-out 3s infinite;
-
-  @keyframes text-slide {
-    0%,
-    21% {
-      translate: 0 0;
-    }
-    29%,
-    71% {
-      translate: 0 -33.33%;
-    }
-    79%,
-    100% {
-      translate: 0 -66.66%;
-    }
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -12px;
-    }
-  }
 }
 
 :root {

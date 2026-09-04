@@ -11,7 +11,7 @@
 
 ## Scope
 
-This system applies only to `apps/web`. The `senswave-web` identifier on each application `<html>` scopes all overrides. `packages/ui` retains backward-compatible defaults because `apps/landing` also consumes it.
+This operational system applies only to `apps/web`. The warm surface palette, yellow primary action, teal connection language, focus treatment, and browser-surface rules are shared with `apps/landing` through `@workspace/ui/brand.css`. Web-only status, sidebar, density, and operational patterns remain scoped by the `senswave-web` identifier.
 
 ## Principles
 
@@ -83,4 +83,3 @@ State transitions are short and stable: values update in place rather than slidi
 ## Accessibility
 
 Target WCAG 2.2 AA. Preserve semantic headings, buttons for actions, links for navigation, visible `:focus-visible`, dialog titles/descriptions, keyboard operation, screen-reader labels, non-color status labels, reduced motion, and adequate touch targets.
-

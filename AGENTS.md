@@ -82,44 +82,23 @@ The two applications serve different user goals. Choose the interaction and visu
 
 ## Node Environment
 
-Before running **any command that relies on Node**, always activate the Node version defined in `.nvmrc`.
-
-This includes commands involving:
-
-* `pnpm`
-* `next`
-* `tsc`
-* `biome`
-* `turbo`
-* `shadcn`
-* package scripts
-* Node-based tooling
-
-Always run:
-
-```bash
-nvm use
-```
-
-The repository currently uses Node:
+The environment provides the Node version defined in `.nvmrc`:
 
 ```text
 26.5.0
 ```
 
-Do not assume the globally active Node version is correct.
+Do not run `source ~/.nvm/nvm.sh` or `nvm use` before running `pnpm` and other Node commands. The required Node version and `pnpm` are already available directly in the environment PATH.
 
-Because `nvm use` only affects the current shell session, chain it with commands executed by the agent:
+Run commands directly:
 
 ```bash
-nvm use && pnpm install
-nvm use && pnpm dev
-nvm use && pnpm build
-nvm use && pnpm typecheck
-nvm use && pnpm lint
+pnpm install
+pnpm dev
+pnpm build
+pnpm typecheck
+pnpm lint
 ```
-
-Do not skip `nvm use`.
 
 ---
 
@@ -514,10 +493,10 @@ pnpm clear
 
 Clear Turborepo cache.
 
-Remember to execute Node-based commands as:
+Remember to execute commands directly:
 
 ```bash
-nvm use && pnpm <command>
+pnpm <command>
 ```
 
 ---
@@ -529,9 +508,9 @@ During implementation, run the narrowest relevant validation first.
 For a package-specific change, prefer package-scoped commands when available:
 
 ```bash
-nvm use && pnpm --filter <package> typecheck
-nvm use && pnpm --filter <package> lint
-nvm use && pnpm --filter <package> build
+pnpm --filter <package> typecheck
+pnpm --filter <package> lint
+pnpm --filter <package> build
 ```
 
 When package-specific scripts are not available, use the repository-level scripts.
@@ -539,14 +518,14 @@ When package-specific scripts are not available, use the repository-level script
 Before considering a non-trivial change complete, verify at minimum:
 
 ```bash
-nvm use && pnpm typecheck
-nvm use && pnpm lint
+pnpm typecheck
+pnpm lint
 ```
 
 Run:
 
 ```bash
-nvm use && pnpm build
+pnpm build
 ```
 
 when the change can affect:
@@ -677,7 +656,7 @@ If a required shadcn/ui component does not exist in `packages/ui`, add it throug
 For example:
 
 ```bash
-nvm use && pnpm dlx shadcn@latest add <component>
+pnpm dlx shadcn@latest add <component>
 ```
 
 Ensure the component is added to the shared UI package rather than duplicated inside an app, unless repository-specific configuration explicitly requires otherwise.

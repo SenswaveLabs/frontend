@@ -1,95 +1,126 @@
-import { Sparkles } from 'lucide-react';
+import { Button } from '@workspace/ui/button';
+import { ArrowUpRightIcon } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { config } from '@/lib/config';
+
+const googlePlayUrl = 'https://play.google.com/store/apps/details?id=com.develite.senswave';
+
+const proofPoints = ['ESP8266 / ESP32', 'MQTT-backed', 'Custom dashboards'];
 
 function HeroSection() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center mb-16 lg:mb-24">
-      <div className="lg:col-span-7 flex flex-col items-start text-left">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary/10 border border-primary/20 text-foreground mb-6 shadow-sm select-none">
-          <Sparkles className="size-3.5 text-primary" />
-          <span>Next-gen smart home dashboard creator</span>
-        </div>
-
-        <div className="mb-6">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none overflow-hidden h-[1.25em] py-1">
-            <span className="flex flex-col animate-text-slide">
-              <span className="h-[1.25em] bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-                Smart Home
-              </span>
-              <span className="h-[1.25em] bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-                Your Home
-              </span>
-              <span className="h-[1.25em] bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-                Smart Home
-              </span>
-            </span>
-          </h1>
-          <p className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none text-foreground mt-1">
-            Your Way
-          </p>
-        </div>
-
-        <p className="text-muted-foreground text-base sm:text-lg max-w-2xl leading-relaxed mb-8">
-          Bring your smart home ideas to life. Design custom device dashboards in minutes and share them effortlessly
-          with your family. Connect lights, sensors, create personalized automations, and enjoy a smarter, more
-          convenient home experience without technical hassle.
+    <section className="grid items-center gap-10 pt-8 pb-14 sm:pt-12 sm:pb-16 lg:grid-cols-12 lg:gap-12 lg:pt-16 lg:pb-20">
+      <div className="lg:col-span-6">
+        <h1 className="max-w-3xl text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
+          Build the device. Make it part of your home.
+        </h1>
+        <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+          Connect ESP8266 and ESP32 hardware through MQTT, shape controls around your firmware, and bring every device
+          into one shared dashboard.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-          <div className="group relative rounded-2xl py-4">
-            <span className="block text-xs font-medium text-muted-foreground mb-2">Get the App on Android</span>
-            <a
-              href="https://play.google.com/store/apps/details?id=com.develite.senswave"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block focus:outline-none"
-            >
-              <Image
-                src="/google-play.png"
-                width={300}
-                height={89}
-                alt="Get it on Google Play"
-                priority
-                className="h-14 w-auto"
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={
+              <a
+                href={googlePlayUrl}
+                target="_blank"
+                rel="noopener noreferrer"
               />
-            </a>
-          </div>
-          <div className="flex flex-col gap-1 text-xs text-muted-foreground sm:pl-2">
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              Fully compatible with esp8266 & esp32
-            </span>
-            <span>Custom panels, zero server fees</span>
-          </div>
+            }
+          >
+            Get the Android app
+            <ArrowUpRightIcon
+              aria-hidden="true"
+              data-icon="inline-end"
+            />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={`${config.webAppUrl}/sign-in`} />}
+          >
+            Open Web App
+          </Button>
         </div>
+
+        <ul
+          aria-label="Platform highlights"
+          className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
+        >
+          {proofPoints.map((point) => (
+            <li
+              key={point}
+              className="flex items-center gap-2"
+            >
+              <span className="size-1.5 rounded-full bg-secondary-foreground" />
+              {point}
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end min-h-87.5 sm:min-h-120 w-full">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-55 sm:w-80 h-55 sm:h-80 bg-primary/20 rounded-full blur-3xl -z-10" />
+      <div className="relative flex items-start justify-center gap-4 sm:gap-6 pt-6 sm:pt-10 lg:col-span-6 lg:justify-end lg:pt-0">
+        {/* Phone 1: Home overview */}
+        <figure className="group relative flex flex-col items-center">
+          <div className="relative aspect-[646/1440] w-[140px] sm:w-[195px] lg:w-[210px] xl:w-[230px] rounded-[2rem] sm:rounded-[2.5rem] bg-zinc-950 p-2 sm:p-2.5 ring-1 ring-white/10 shadow-2xl shadow-black/40 border border-zinc-800 transition-transform duration-300 group-hover:-translate-y-1">
+            {/* Top speaker / sensor notch */}
+            <div
+              className="pointer-events-none absolute top-2.5 sm:top-3 left-1/2 z-20 -translate-x-1/2 h-2.5 w-14 sm:h-3 sm:w-18 rounded-full bg-zinc-900/95 ring-1 ring-white/10 flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <div className="size-1 sm:size-1.5 rounded-full bg-zinc-800 ring-1 ring-zinc-700" />
+            </div>
+            {/* Screen frame */}
+            <div className="relative h-full w-full overflow-hidden rounded-[1.4rem] sm:rounded-[1.8rem] bg-black">
+              <Image
+                src="/screen-1.webp"
+                fill
+                alt="Senswave dashboard showing rooms and connected devices"
+                className="object-cover"
+                priority
+                sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
+              />
+            </div>
+          </div>
+          <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
+            01 · Home overview
+          </figcaption>
+        </figure>
 
-        <div className="relative z-10 w-40 sm:w-55 rounded-2xl border-4 sm:border-[6px] border-neutral-900 dark:border-neutral-800 shadow-2xl overflow-hidden transform -rotate-3 hover:rotate-0 hover:scale-102 transition-all duration-500 animate-float-slow">
-          <Image
-            src="/screen-1.webp"
-            width={340}
-            height={700}
-            alt="Senswave App Dashboard Screen"
-            className="w-full h-auto"
-            priority
-          />
-        </div>
-
-        <div className="absolute top-12 right-2 sm:right-10 lg:right-2 z-20 w-40 sm:w-55 rounded-2xl border-4 sm:border-[6px] border-neutral-900 dark:border-neutral-800 shadow-2xl overflow-hidden transform rotate-6 hover:rotate-0 hover:scale-102 transition-all duration-500 animate-float-delayed">
-          <Image
-            src="/screen-2.webp"
-            width={340}
-            height={700}
-            alt="Senswave App Control Screen"
-            className="w-full h-auto"
-            priority
-          />
-        </div>
+        {/* Phone 2: Device control (staggered) */}
+        <figure className="group relative flex flex-col items-center translate-y-6 sm:translate-y-10 lg:translate-y-12">
+          <div className="relative aspect-[646/1440] w-[140px] sm:w-[195px] lg:w-[210px] xl:w-[230px] rounded-[2rem] sm:rounded-[2.5rem] bg-zinc-950 p-2 sm:p-2.5 ring-1 ring-white/10 shadow-2xl shadow-black/40 border border-zinc-800 transition-transform duration-300 group-hover:-translate-y-1">
+            {/* Top speaker / sensor notch */}
+            <div
+              className="pointer-events-none absolute top-2.5 sm:top-3 left-1/2 z-20 -translate-x-1/2 h-2.5 w-14 sm:h-3 sm:w-18 rounded-full bg-zinc-900/95 ring-1 ring-white/10 flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <div className="size-1 sm:size-1.5 rounded-full bg-zinc-800 ring-1 ring-zinc-700" />
+            </div>
+            {/* Screen frame */}
+            <div className="relative h-full w-full overflow-hidden rounded-[1.4rem] sm:rounded-[1.8rem] bg-black">
+              <Image
+                src="/screen-2.webp"
+                fill
+                alt="Senswave device control with a color wheel and power control"
+                className="object-cover"
+                priority
+                sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
+              />
+            </div>
+          </div>
+          <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
+            02 · Device control
+          </figcaption>
+        </figure>
       </div>
-    </div>
+    </section>
   );
 }
 

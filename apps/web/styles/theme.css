@@ -1,9 +1,4 @@
 @theme inline {
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-surface-subtle: var(--surface-subtle);
-  --color-border-strong: var(--border-strong);
-  --color-focus: var(--focus);
   --color-positive: var(--positive);
   --color-positive-foreground: var(--positive-foreground);
   --color-positive-surface: var(--positive-surface);
@@ -27,30 +22,6 @@
 }
 
 #senswave-web {
-  color-scheme: light;
-  --background: oklch(0.975 0.008 88);
-  --foreground: oklch(0.205 0.014 74);
-  --card: oklch(0.995 0.004 88);
-  --card-foreground: oklch(0.205 0.014 74);
-  --popover: oklch(0.995 0.004 88);
-  --popover-foreground: oklch(0.205 0.014 74);
-  --primary: oklch(0.82 0.165 83);
-  --primary-foreground: oklch(0.245 0.052 61);
-  --secondary: oklch(0.925 0.035 184);
-  --secondary-foreground: oklch(0.255 0.038 190);
-  --muted: oklch(0.945 0.009 84);
-  --muted-foreground: oklch(0.47 0.018 75);
-  --accent: oklch(0.91 0.038 184);
-  --accent-foreground: oklch(0.245 0.041 190);
-  --destructive: oklch(0.55 0.205 28);
-  --border: oklch(0.865 0.015 82);
-  --input: oklch(0.84 0.018 82);
-  --ring: oklch(0.62 0.115 185);
-  --surface: oklch(0.975 0.008 88);
-  --surface-raised: oklch(0.995 0.004 88);
-  --surface-subtle: oklch(0.945 0.009 84);
-  --border-strong: oklch(0.72 0.022 79);
-  --focus: oklch(0.58 0.13 186);
   --positive: oklch(0.55 0.125 174);
   --positive-foreground: oklch(0.29 0.07 178);
   --positive-surface: oklch(0.93 0.045 174);
@@ -82,30 +53,6 @@
 }
 
 #senswave-web.dark {
-  color-scheme: dark;
-  --background: oklch(0.16 0.012 76);
-  --foreground: oklch(0.94 0.009 82);
-  --card: oklch(0.205 0.014 76);
-  --card-foreground: oklch(0.94 0.009 82);
-  --popover: oklch(0.205 0.014 76);
-  --popover-foreground: oklch(0.94 0.009 82);
-  --primary: oklch(0.84 0.16 84);
-  --primary-foreground: oklch(0.245 0.052 61);
-  --secondary: oklch(0.3 0.045 187);
-  --secondary-foreground: oklch(0.93 0.028 184);
-  --muted: oklch(0.25 0.012 76);
-  --muted-foreground: oklch(0.72 0.018 82);
-  --accent: oklch(0.285 0.04 186);
-  --accent-foreground: oklch(0.94 0.02 184);
-  --destructive: oklch(0.68 0.175 25);
-  --border: oklch(0.34 0.018 76);
-  --input: oklch(0.38 0.02 76);
-  --ring: oklch(0.72 0.105 184);
-  --surface: oklch(0.16 0.012 76);
-  --surface-raised: oklch(0.205 0.014 76);
-  --surface-subtle: oklch(0.25 0.012 76);
-  --border-strong: oklch(0.46 0.022 78);
-  --focus: oklch(0.72 0.105 184);
   --positive: oklch(0.72 0.11 174);
   --positive-foreground: oklch(0.87 0.07 174);
   --positive-surface: oklch(0.27 0.045 174);
@@ -136,29 +83,6 @@
   --sidebar-ring: oklch(0.72 0.105 184);
 }
 
-#senswave-web body {
-  background: var(--surface);
-  font-feature-settings: "ss01", "cv02", "cv03", "cv04";
-}
-
-#senswave-web ::selection {
-  background: color-mix(in oklab, var(--primary) 55%, transparent);
-  color: var(--foreground);
-}
-
-#senswave-web :focus-visible {
-  outline-color: var(--focus);
-}
-
-#senswave-web a {
-  text-underline-offset: 0.2em;
-}
-
-#senswave-web input,
-#senswave-web textarea {
-  caret-color: var(--focus);
-}
-
 #senswave-web,
 #senswave-web * {
   -ms-overflow-style: none;
@@ -172,15 +96,4 @@
 #senswave-web [data-slot="table-cell"],
 #senswave-web [data-slot="table-head"] {
   font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #senswave-web *,
-  #senswave-web *::before,
-  #senswave-web *::after {
-    scroll-behavior: auto;
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
-  }
 }

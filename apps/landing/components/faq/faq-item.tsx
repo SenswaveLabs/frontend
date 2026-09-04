@@ -9,9 +9,8 @@ function FAQItem({ question, answer, emoji }: FAQItemProps) {
     <div className="flex flex-col gap-2">
       <h3 className="flex items-start sm:items-center gap-3 font-semibold text-foreground">
         <span
-          className="text-xl shrink-0"
-          role="img"
-          aria-label="icon"
+          className="text-xl shrink-0 select-none"
+          aria-hidden="true"
         >
           {emoji}
         </span>

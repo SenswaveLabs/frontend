@@ -9,11 +9,8 @@ export default function ConfirmationClient() {
   const success = status === 'success';
 
   return (
-    <div className="relative flex flex-1 items-center justify-center min-h-[70vh] w-full px-6">
-      <div className="absolute top-[20%] left-[20%] w-72 h-72 bg-primary/10 rounded-full blur-3xl -z-10 animate-pulse-slow" />
-      <div className="absolute bottom-[20%] right-[20%] w-72 h-72 bg-secondary/10 rounded-full blur-3xl -z-10 animate-pulse-slow" />
-
-      <div className="z-10 flex flex-col items-center justify-center text-center max-w-md w-full p-8 rounded-3xl border border-border bg-card/60 backdrop-blur-md shadow-xl">
+    <div className="flex flex-1 items-center justify-center min-h-[70vh] w-full px-6">
+      <div className="flex flex-col items-center justify-center text-center max-w-md w-full p-8 rounded-2xl border border-border bg-surface-raised shadow-none">
         {success ? (
           <>
             <div className="p-4 bg-emerald-500/10 rounded-full text-emerald-500 mb-6 animate-bounce-slow">
