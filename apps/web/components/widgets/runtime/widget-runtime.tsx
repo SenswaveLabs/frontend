@@ -2,7 +2,7 @@
 
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@workspace/ui/card';
 import { FieldLabel } from '@workspace/ui/field';
 import { Input } from '@workspace/ui/input';
 import { RadioGroup, RadioGroupItem } from '@workspace/ui/radio-group';
@@ -34,10 +34,10 @@ function RuntimeCard({
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center justify-between gap-2 text-base">
-          <span className="truncate">{widget.name}</span>
+        <CardTitle className="truncate text-base">{widget.name}</CardTitle>
+        <CardAction>
           <Badge variant="outline">{widget.type}</Badge>
-        </CardTitle>
+        </CardAction>
         {unavailable && <CardDescription>Action unavailable</CardDescription>}
       </CardHeader>
       <CardContent>{children}</CardContent>

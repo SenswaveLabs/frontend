@@ -3,7 +3,11 @@
 import { cn } from '@workspace/ui/lib/utils';
 import * as React from 'react';
 
-function Table({ className, ...props }: React.ComponentProps<'table'>) {
+function Table({
+  className,
+  density = 'comfortable',
+  ...props
+}: React.ComponentProps<'table'> & { density?: 'comfortable' | 'compact' }) {
   return (
     <div
       data-slot="table-container"
@@ -11,7 +15,8 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
     >
       <table
         data-slot="table"
-        className={cn('w-full caption-bottom text-sm', className)}
+        data-density={density}
+        className={cn('group/table w-full caption-bottom text-sm', className)}
         {...props}
       />
     </div>
@@ -66,7 +71,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
+        'h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground group-data-[density=compact]/table:h-8 [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}
@@ -78,7 +83,10 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
   return (
     <td
       data-slot="table-cell"
-      className={cn('p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0', className)}
+      className={cn(
+        'p-2 align-middle whitespace-nowrap group-data-[density=compact]/table:py-1.5 [&:has([role=checkbox])]:pr-0',
+        className,
+      )}
       {...props}
     />
   );

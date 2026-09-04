@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { DeleteHomeDialog } from '@/components/homes/delete-home-dialog';
 import { EditHomeDialog } from '@/components/homes/edit-home-dialog';
+import { DataTableFrame } from '@/components/patterns/data-table-frame';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { getHomeIconComponent } from '@/components/ui/icon-picker';
 import { handleApiError } from '@/lib/api/handle-api-error';
@@ -54,8 +55,11 @@ export function HomesTable({ items = [], isLoading, onRefresh }: HomesTableProps
 
   return (
     <TooltipProvider delay={300}>
-      <div className="rounded-md border">
-        <Table className="w-full table-fixed min-w-160">
+      <DataTableFrame label="Homes">
+        <Table
+          density="comfortable"
+          className="w-full table-fixed min-w-160"
+        >
           <TableHeader>
             <TableRow>
               <TableHead className="w-[30%]">Name</TableHead>
@@ -276,7 +280,7 @@ export function HomesTable({ items = [], isLoading, onRefresh }: HomesTableProps
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTableFrame>
 
       <EditHomeDialog
         home={editingHome}

@@ -1,7 +1,6 @@
 'use client';
 
-import { Badge } from '@workspace/ui/badge';
-import { cn } from '@workspace/ui/lib/utils';
+import { StatusBadge, type StatusTone } from '@workspace/ui/status-badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/tooltip';
 import type { DevicePresence } from '@/lib/schemas/dashboard-devices';
 import { formatDate } from '@/lib/utils/date';
@@ -13,30 +12,29 @@ interface PresenceBadgeProps {
 
 export function PresenceBadge({ presence, className }: PresenceBadgeProps) {
   let statusText = 'Unknown';
-  let dotColor = 'bg-muted-foreground/60';
-  const badgeVariant: 'outline' | 'secondary' = 'outline';
+  let tone: StatusTone = 'neutral';
 
   if (presence) {
     if (presence.type === 'Default' || presence.type === 'BooleanOperation') {
       if (presence.value === true) {
         statusText = 'Online';
-        dotColor = 'bg-emerald-500';
+        tone = 'positive';
       } else if (presence.value === false) {
         statusText = 'Offline';
-        dotColor = 'bg-rose-500';
+        tone = 'critical';
       } else {
         statusText = 'Unknown';
-        dotColor = 'bg-amber-500';
+        tone = 'warning';
       }
     } else if (typeof presence.value === 'string' && presence.value.length > 0) {
       statusText = presence.value;
-      dotColor = 'bg-primary';
+      tone = 'info';
     } else if (presence.value === true) {
       statusText = 'Online';
-      dotColor = 'bg-emerald-500';
+      tone = 'positive';
     } else if (presence.value === false) {
       statusText = 'Offline';
-      dotColor = 'bg-rose-500';
+      tone = 'critical';
     }
   }
 
@@ -48,16 +46,12 @@ export function PresenceBadge({ presence, className }: PresenceBadgeProps) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <Badge
-            variant={badgeVariant}
-            className={cn('inline-flex items-center gap-1.5 font-normal text-xs py-0.5 px-2 cursor-default', className)}
-          >
-            <span
-              className={cn('size-1.5 rounded-full shrink-0', dotColor)}
-              aria-hidden="true"
-            />
-            <span>{statusText}</span>
-          </Badge>
+          <StatusBadge
+            tone={tone}
+            label={statusText}
+            indicator
+            className={className}
+          />
         }
       />
       <TooltipContent>{tooltipText}</TooltipContent>

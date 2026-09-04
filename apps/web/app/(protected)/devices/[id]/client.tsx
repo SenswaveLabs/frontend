@@ -12,6 +12,7 @@ import { DeleteDeviceDialog } from '@/components/devices/delete-device-dialog';
 import { DeviceFormDialog } from '@/components/devices/device-form-dialog';
 import { DeviceSharingCard } from '@/components/devices/device-sharing-card';
 import { OperationsSection } from '@/components/operations/operations-section';
+import { PageHeader } from '@/components/patterns/page-header';
 import { getDeviceIconComponent, getHomeIconComponent } from '@/components/ui/icon-picker';
 import { WidgetsSection } from '@/components/widgets/widgets-section';
 import { useDevice } from '@/hooks/api/use-devices';
@@ -58,58 +59,64 @@ export function DeviceDetailsClient() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-3">
+      <PageHeader
+        title={
+          <span className="flex min-w-0 items-center gap-3">
             {isLoading ? (
               <Skeleton className="h-8 w-48" />
             ) : (
               <>
                 <DeviceIcon className="size-8 text-primary shrink-0" />
-                <span>{device?.name}</span>
-                {device?.room ? (
-                  <Badge variant="secondary">{device.room.name}</Badge>
-                ) : (
-                  <Badge variant="outline">Unassigned</Badge>
-                )}
+                <span className="truncate">{device?.name}</span>
               </>
             )}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {device && (
-            <Link
-              href={`/devices/${device.id}/dashboards`}
-              className={buttonVariants({ size: 'sm', variant: 'outline' })}
-            >
-              Dashboards
-            </Link>
-          )}
-          {device?.canManage && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={isLoading}
-              onClick={() => setIsEditDialogOpen(true)}
-            >
-              <Pencil data-icon="inline-start" />
-              Edit
-            </Button>
-          )}
-          {device?.isOwner && (
-            <Button
-              size="sm"
-              variant="destructive"
-              disabled={isLoading}
-              onClick={() => setIsDeleteDialogOpen(true)}
-            >
-              <Trash2 data-icon="inline-start" />
-              Delete
-            </Button>
-          )}
-        </div>
-      </div>
+          </span>
+        }
+        description="Device assignment, operations, dashboards, widgets, and access."
+        status={
+          !isLoading && device ? (
+            device.room ? (
+              <Badge variant="secondary">{device.room.name}</Badge>
+            ) : (
+              <Badge variant="outline">Unassigned</Badge>
+            )
+          ) : undefined
+        }
+        actions={
+          <>
+            {device && (
+              <Link
+                href={`/devices/${device.id}/dashboards`}
+                className={buttonVariants({ size: 'sm', variant: 'outline' })}
+              >
+                Dashboards
+              </Link>
+            )}
+            {device?.canManage && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isLoading}
+                onClick={() => setIsEditDialogOpen(true)}
+              >
+                <Pencil data-icon="inline-start" />
+                Edit
+              </Button>
+            )}
+            {device?.isOwner && (
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={isLoading}
+                onClick={() => setIsDeleteDialogOpen(true)}
+              >
+                <Trash2 data-icon="inline-start" />
+                Delete
+              </Button>
+            )}
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="flex flex-col h-full">

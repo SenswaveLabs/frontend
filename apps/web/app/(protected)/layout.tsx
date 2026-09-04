@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 
 import '@workspace/ui/globals.css';
+import '@/styles/theme.css';
 
 export const metadata: Metadata = {
   title: {
@@ -11,10 +12,10 @@ export const metadata: Metadata = {
 };
 
 import ThemeToggle from '@workspace/components/theme/toggle';
-import { ScrollArea } from '@workspace/ui/components/scroll-area';
-import { Toaster } from '@workspace/ui/components/sonner';
 import { cn } from '@workspace/ui/lib/utils';
+import { ScrollArea } from '@workspace/ui/scroll-area';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@workspace/ui/sidebar';
+import { Toaster } from '@workspace/ui/sonner';
 import { TooltipProvider } from '@workspace/ui/tooltip';
 import { ActiveBreadcrumbs } from '@/components/active-breadcrumbs';
 import { AppSidebar } from '@/components/app-sidebar/app-sidebar';
@@ -37,6 +38,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
+      id="senswave-web"
       lang="en"
       suppressHydrationWarning
       className={cn('antialiased', fontMono.variable, 'font-sans', geist.variable)}
@@ -51,7 +53,7 @@ export default function RootLayout({
               <SidebarProvider className="h-svh overflow-hidden">
                 <AppSidebar />
                 <SidebarInset className="min-h-0 overflow-hidden">
-                  <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-6 bg-background/50">
+                  <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-surface-raised/92 px-4 backdrop-blur-sm sm:px-6">
                     <div className="flex items-center gap-2">
                       <SidebarTrigger className="-ml-1" />
                       <ActiveBreadcrumbs />
@@ -59,7 +61,7 @@ export default function RootLayout({
                     <ThemeToggle />
                   </header>
                   <ScrollArea className="min-h-0">
-                    <div className="p-6">{children}</div>
+                    <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">{children}</main>
                   </ScrollArea>
                 </SidebarInset>
               </SidebarProvider>

@@ -6,7 +6,8 @@ import { Button } from '@workspace/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Spinner } from '@workspace/ui/spinner';
-import { AlertCircle, Pencil, Play, RotateCw, ShieldAlert, ShieldCheck, Square, Trash2 } from 'lucide-react';
+import { StatusBadge } from '@workspace/ui/status-badge';
+import { AlertCircle, Pencil, Play, RotateCw, ShieldAlert, Square, Trash2 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -18,6 +19,7 @@ import { SessionLogsDialog } from '@/components/data-sources/session-logs-dialog
 import { SessionsTable } from '@/components/data-sources/sessions-table';
 import { StartClientDialog } from '@/components/data-sources/start-client-dialog';
 import { SubscriptionsCard } from '@/components/data-sources/subscriptions-card';
+import { PageHeader } from '@/components/patterns/page-header';
 import { useLiveUpdates } from '@/components/providers/live-updates-provider';
 import {
   useDataSource,
@@ -100,59 +102,58 @@ export function DataSourceDetailsClient() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-bold tracking-tight">
-            {isDataSourceLoading ? <Skeleton className="h-8 w-48" /> : (dataSource?.name ?? 'Data Source Details')}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setIsEditDialogOpen(true)}
-          >
-            <Pencil data-icon="inline-start" />
-            Edit
-          </Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => setIsDeleteDialogOpen(true)}
-          >
-            <Trash2 data-icon="inline-start" />
-            Delete
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isActionPending || isConnected || isConnecting}
-            onClick={() => setIsStartDialogOpen(true)}
-          >
-            {isStarting ? <Spinner /> : <Play data-icon="inline-start" />}
-            Start
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isActionPending || !isConnected}
-            onClick={() => handleAction(stopClient, 'Stop')}
-          >
-            {isStopping ? <Spinner /> : <Square data-icon="inline-start" />}
-            Stop
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isActionPending || isConnected}
-            onClick={() => handleAction(restartClient, 'Restart')}
-          >
-            {isRestarting ? <Spinner /> : <RotateCw data-icon="inline-start" />}
-            Restart
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title={isDataSourceLoading ? <Skeleton className="h-8 w-48" /> : (dataSource?.name ?? 'Data Source Details')}
+        description="MQTT connection parameters, client state, subscriptions, and session history."
+        status={isStateLoading ? undefined : <ClientStatusBadge status={clientState?.status} />}
+        actions={
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsEditDialogOpen(true)}
+            >
+              <Pencil data-icon="inline-start" />
+              Edit
+            </Button>
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => setIsDeleteDialogOpen(true)}
+            >
+              <Trash2 data-icon="inline-start" />
+              Delete
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isActionPending || isConnected || isConnecting}
+              onClick={() => setIsStartDialogOpen(true)}
+            >
+              {isStarting ? <Spinner /> : <Play data-icon="inline-start" />}
+              Start
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isActionPending || !isConnected}
+              onClick={() => handleAction(stopClient, 'Stop')}
+            >
+              {isStopping ? <Spinner /> : <Square data-icon="inline-start" />}
+              Stop
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isActionPending || isConnected}
+              onClick={() => handleAction(restartClient, 'Restart')}
+            >
+              {isRestarting ? <Spinner /> : <RotateCw data-icon="inline-start" />}
+              Restart
+            </Button>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
@@ -197,12 +198,11 @@ export function DataSourceDetailsClient() {
               {isDataSourceLoading ? (
                 <Skeleton className="h-5 w-20" />
               ) : dataSource?.useTls ? (
-                <Badge
-                  variant="outline"
-                  className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-400"
-                >
-                  <ShieldCheck data-icon="inline-start" /> Enabled
-                </Badge>
+                <StatusBadge
+                  tone="positive"
+                  label="Enabled"
+                  indicator
+                />
               ) : (
                 <Badge
                   variant="secondary"

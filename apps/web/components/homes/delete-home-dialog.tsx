@@ -1,18 +1,8 @@
 'use client';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@workspace/ui/alert-dialog';
-import { Spinner } from '@workspace/ui/spinner';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConfirmActionDialog } from '@/components/patterns/confirm-action-dialog';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useDeleteHome } from '@/hooks/api/use-homes';
 import { handleApiError } from '@/lib/api/handle-api-error';
@@ -44,31 +34,21 @@ export function DeleteHomeDialog({ homeId, homeName, open, onOpenChange, onSucce
   };
 
   return (
-    <AlertDialog
+    <ConfirmActionDialog
       open={open}
       onOpenChange={onOpenChange}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Home</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to delete{' '}
-            {homeName ? <strong className="font-semibold text-foreground">{homeName}</strong> : 'this home'}? This
-            action cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            disabled={isDeleting}
-            onClick={handleDelete}
-          >
-            {isDeleting ? <Spinner /> : <Trash2 data-icon="inline-start" />}
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      pending={isDeleting}
+      title="Delete Home"
+      description={
+        <>
+          Are you sure you want to delete{' '}
+          {homeName ? <strong className="font-semibold text-foreground">{homeName}</strong> : 'this home'}? This action
+          cannot be undone.
+        </>
+      }
+      actionLabel="Delete"
+      actionIcon={Trash2}
+      onAction={handleDelete}
+    />
   );
 }

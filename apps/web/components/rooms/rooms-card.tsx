@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { TooltipProvider } from '@workspace/ui/tooltip';
 import { DoorClosed, Plus } from 'lucide-react';
@@ -20,7 +20,7 @@ interface RoomsCardProps {
   onRefresh?: () => void;
 }
 
-const PAGE_SIZE = 5;
+const pageSize = 5;
 
 export function RoomsCard({ homeId, rooms, canManage = true, isLoading = false, onRefresh }: RoomsCardProps) {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -36,7 +36,7 @@ export function RoomsCard({ homeId, rooms, canManage = true, isLoading = false, 
     return [...rooms].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
   }, [rooms]);
 
-  const totalPages = Math.max(1, Math.ceil(sortedRooms.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(sortedRooms.length / pageSize));
 
   useEffect(() => {
     if (page > totalPages) {
@@ -45,8 +45,8 @@ export function RoomsCard({ homeId, rooms, canManage = true, isLoading = false, 
   }, [page, totalPages]);
 
   const paginatedRooms = useMemo(() => {
-    const start = (page - 1) * PAGE_SIZE;
-    return sortedRooms.slice(start, start + PAGE_SIZE);
+    const start = (page - 1) * pageSize;
+    return sortedRooms.slice(start, start + pageSize);
   }, [sortedRooms, page]);
 
   const handleAddClick = () => {
@@ -67,17 +67,19 @@ export function RoomsCard({ homeId, rooms, canManage = true, isLoading = false, 
   return (
     <TooltipProvider delay={300}>
       <Card className="flex flex-col h-full w-full">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardHeader>
           <CardTitle>Rooms</CardTitle>
           {canManage && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleAddClick}
-            >
-              <Plus data-icon="inline-start" />
-              Add Room
-            </Button>
+            <CardAction>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleAddClick}
+              >
+                <Plus data-icon="inline-start" />
+                Add Room
+              </Button>
+            </CardAction>
           )}
         </CardHeader>
 
@@ -92,10 +94,10 @@ export function RoomsCard({ homeId, rooms, canManage = true, isLoading = false, 
                 onDelete={handleDeleteClick}
               />
 
-              {!isLoading && sortedRooms.length > PAGE_SIZE && (
+              {!isLoading && sortedRooms.length > pageSize && (
                 <DataPagination
                   page={page}
-                  pageSize={PAGE_SIZE}
+                  pageSize={pageSize}
                   itemCount={paginatedRooms.length}
                   totalCount={sortedRooms.length}
                   isLoading={isLoading}

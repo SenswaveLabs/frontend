@@ -3,7 +3,7 @@
 import { Alert, AlertDescription, AlertTitle } from '@workspace/ui/alert';
 import { Button, buttonVariants } from '@workspace/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@workspace/ui/card';
-import { Spinner } from '@workspace/ui/components/spinner';
+import { Spinner } from '@workspace/ui/spinner';
 import { AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

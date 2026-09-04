@@ -1,18 +1,8 @@
 'use client';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@workspace/ui/alert-dialog';
-import { Spinner } from '@workspace/ui/spinner';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConfirmActionDialog } from '@/components/patterns/confirm-action-dialog';
 import { useDeleteDataSource } from '@/hooks/api/use-data-sources';
 import { handleApiError } from '@/lib/api/handle-api-error';
 
@@ -47,31 +37,21 @@ export function DeleteDataSourceDialog({
   };
 
   return (
-    <AlertDialog
+    <ConfirmActionDialog
       open={open}
       onOpenChange={onOpenChange}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Data Source</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to delete{' '}
-            {brokerName ? <strong className="font-semibold text-foreground">{brokerName}</strong> : 'this data source'}?
-            This action cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            disabled={isDeleting}
-            onClick={handleDelete}
-          >
-            {isDeleting ? <Spinner /> : <Trash2 data-icon="inline-start" />}
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      pending={isDeleting}
+      title="Delete Data Source"
+      description={
+        <>
+          Are you sure you want to delete{' '}
+          {brokerName ? <strong className="font-semibold text-foreground">{brokerName}</strong> : 'this data source'}?
+          This action cannot be undone.
+        </>
+      }
+      actionLabel="Delete"
+      actionIcon={Trash2}
+      onAction={handleDelete}
+    />
   );
 }

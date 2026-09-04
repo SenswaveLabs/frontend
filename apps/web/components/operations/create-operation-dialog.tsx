@@ -21,7 +21,7 @@ export function CreateOperationDialog({ deviceId, open, onOpenChange, onSuccess 
         if (!isSubmitting) onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="max-h-[calc(100svh-3rem)] overflow-y-auto sm:max-w-3xl">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>Add Operation</DialogTitle>
           <DialogDescription>Define an MQTT-backed function for this device.</DialogDescription>

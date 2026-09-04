@@ -1,3 +1,4 @@
+import { Spinner } from '@workspace/ui/spinner';
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ConfirmEmailContent } from '@/components/confirm-email/confirm-email-content';
@@ -13,8 +14,8 @@ export default function ConfirmEmailPage() {
         <Suspense
           fallback={
             <div className="flex flex-col items-center justify-center p-8">
-              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-              <p className="mt-4 text-sm text-muted-foreground">Loading confirmation details...</p>
+              <Spinner className="size-8 text-primary" />
+              <p className="mt-4 text-sm text-muted-foreground">Loading confirmation details…</p>
             </div>
           }
         >

@@ -10,19 +10,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@workspace/ui/components/dialog';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/components/field';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@workspace/ui/components/select';
-import { Spinner } from '@workspace/ui/components/spinner';
+} from '@workspace/ui/dialog';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/field';
 import { Input } from '@workspace/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@workspace/ui/input-group';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/select';
+import { Spinner } from '@workspace/ui/spinner';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -83,7 +76,7 @@ export function AddDataSourceDialog({ open, onOpenChange, onSuccess }: AddDataSo
         }
       }}
     >
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>Add Data Source</DialogTitle>
           <DialogDescription>Configure connection parameters for a new MQTT Broker data source.</DialogDescription>
@@ -294,8 +287,10 @@ export function AddDataSourceDialog({ open, onOpenChange, onSuccess }: AddDataSo
                       <Button
                         type="button"
                         variant="ghost"
-                        className="h-8 w-8"
-                        onClick={() => setShowPassword(!showPassword)}
+                        size="icon-sm"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword((isVisible) => !isVisible)}
                         disabled={isCreating}
                       >
                         {showPassword ? <EyeOff /> : <Eye />}

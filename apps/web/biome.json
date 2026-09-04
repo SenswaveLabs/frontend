@@ -1,5 +1,22 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.3/schema.json",
   "root": false,
-  "extends": "//"
+  "extends": "//",
+  "linter": {
+    "rules": {
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["@workspace/ui/components/*"],
+                "message": "Import shared primitives through @workspace/ui/<component>."
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
 }

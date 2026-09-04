@@ -10,11 +10,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@workspace/ui/components/dialog';
-import { Field, FieldGroup, FieldLabel } from '@workspace/ui/components/field';
-import { ScrollArea } from '@workspace/ui/components/scroll-area';
-import { Spinner } from '@workspace/ui/components/spinner';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@workspace/ui/components/tabs';
+} from '@workspace/ui/dialog';
+import { Field, FieldGroup, FieldLabel } from '@workspace/ui/field';
+import { ScrollArea } from '@workspace/ui/scroll-area';
+import { Spinner } from '@workspace/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@workspace/ui/tabs';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useAcceptConsents, useLegalDocuments } from '@/hooks/api/use-legal';
@@ -57,8 +57,9 @@ export function ConsentsModal() {
       disablePointerDismissal
     >
       <DialogContent
+        size="lg"
         showCloseButton={false}
-        className="flex max-h-[85vh] w-[calc(100%-3rem)] flex-col sm:max-w-3xl"
+        className="flex flex-col"
       >
         <DialogHeader className="shrink-0">
           <DialogTitle>Terms & Privacy Consents Required</DialogTitle>

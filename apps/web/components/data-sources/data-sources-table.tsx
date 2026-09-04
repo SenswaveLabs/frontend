@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { DeleteDataSourceDialog } from '@/components/data-sources/delete-data-source-dialog';
 import { EditDataSourceDialog } from '@/components/data-sources/edit-data-source-dialog';
+import { DataTableFrame } from '@/components/patterns/data-table-frame';
 import { formatDate } from '@/lib/utils/date';
 import type { BrokerDto } from '../../lib/schemas/data-sources';
 
@@ -37,8 +38,11 @@ export function DataSourcesTable({ items = [], isLoading }: DataSourcesTableProp
 
   return (
     <TooltipProvider delay={300}>
-      <div className="rounded-md border">
-        <Table className="w-full table-fixed min-w-160">
+      <DataTableFrame label="Data sources">
+        <Table
+          density="compact"
+          className="w-full table-fixed min-w-160"
+        >
           <TableHeader>
             <TableRow>
               <TableHead className="w-[25%]">Name</TableHead>
@@ -186,7 +190,7 @@ export function DataSourcesTable({ items = [], isLoading }: DataSourcesTableProp
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTableFrame>
 
       <EditDataSourceDialog
         brokerId={editingBrokerId}

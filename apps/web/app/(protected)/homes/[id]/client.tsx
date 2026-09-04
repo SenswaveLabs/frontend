@@ -2,7 +2,7 @@
 
 import { Badge } from '@workspace/ui/badge';
 import { Button, buttonVariants } from '@workspace/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Spinner } from '@workspace/ui/spinner';
 import { CheckCircle2, ExternalLink, LogOut, MapPin, Pencil, Trash2 } from 'lucide-react';
@@ -16,6 +16,7 @@ import { EditHomeDialog } from '@/components/homes/edit-home-dialog';
 import { HomeSharingCard } from '@/components/homes/home-sharing-card';
 import { LeaveHomeDialog } from '@/components/homes/leave-home-dialog';
 import { ReadOnlyMap } from '@/components/homes/readonly-map';
+import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { RoomsCard } from '@/components/rooms/rooms-card';
 import { getHomeIconComponent } from '@/components/ui/icon-picker';
@@ -27,7 +28,7 @@ export function HomeDetailsClient() {
   const router = useRouter();
   const params = useParams();
   const id = (params?.id as string) ?? '';
-  const { currentHomeId, selectCurrentHome, switchingHomeId } = useCurrentHome();
+  const { currentHome, currentHomeId, selectCurrentHome, switchingHomeId } = useCurrentHome();
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -35,6 +36,10 @@ export function HomeDetailsClient() {
 
   const { home, isLoading, refresh } = useHome(id);
   const HomeIcon = getHomeIconComponent(home?.icon);
+
+  const isCurrentHomeMatch = id === currentHome?.id;
+  const isOwner = home?.isOwner ?? (isCurrentHomeMatch ? currentHome?.isOwner : undefined);
+  const shouldShowSharing = isLoading ? (isOwner ?? true) : Boolean(home?.isOwner);
 
   const handleSetCurrent = async () => {
     try {
@@ -47,79 +52,74 @@ export function HomeDetailsClient() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-3">
+      <PageHeader
+        title={
+          <span className="flex min-w-0 items-center gap-3">
             {isLoading ? (
               <Skeleton className="h-8 w-48" />
             ) : (
               <>
                 <HomeIcon className="size-8 text-primary" />
-                <span>{home?.name ?? 'Home Details'}</span>
-                {id === currentHomeId && (
-                  <Badge
-                    variant="default"
-                    className="ml-1 shrink-0"
-                  >
-                    Current
-                  </Badge>
-                )}
+                <span className="truncate">{home?.name ?? 'Home Details'}</span>
               </>
             )}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {id !== currentHomeId && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={isLoading || !home || switchingHomeId === id}
-              onClick={() => void handleSetCurrent()}
-            >
-              {switchingHomeId === id ? (
-                <Spinner data-icon="inline-start" />
-              ) : (
-                <CheckCircle2 data-icon="inline-start" />
-              )}
-              Set as current
-            </Button>
-          )}
-          {home?.canManage && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={isLoading || !home}
-              onClick={() => setIsEditDialogOpen(true)}
-            >
-              <Pencil data-icon="inline-start" />
-              Edit
-            </Button>
-          )}
-          {home?.isOwner ? (
-            <Button
-              size="sm"
-              variant="destructive"
-              disabled={isLoading || !home}
-              onClick={() => setIsDeleteDialogOpen(true)}
-            >
-              <Trash2 data-icon="inline-start" />
-              Delete
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline"
-              className="text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
-              disabled={isLoading || !home}
-              onClick={() => setIsLeaveDialogOpen(true)}
-            >
-              <LogOut data-icon="inline-start" />
-              Leave Home
-            </Button>
-          )}
-        </div>
-      </div>
+          </span>
+        }
+        description="Home configuration, connection state, rooms, and member access."
+        status={id === currentHomeId ? <Badge variant="default">Current</Badge> : undefined}
+        actions={
+          <>
+            {id !== currentHomeId && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isLoading || !home || switchingHomeId === id}
+                onClick={() => void handleSetCurrent()}
+              >
+                {switchingHomeId === id ? (
+                  <Spinner data-icon="inline-start" />
+                ) : (
+                  <CheckCircle2 data-icon="inline-start" />
+                )}
+                Set as current
+              </Button>
+            )}
+            {home?.canManage && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isLoading || !home}
+                onClick={() => setIsEditDialogOpen(true)}
+              >
+                <Pencil data-icon="inline-start" />
+                Edit
+              </Button>
+            )}
+            {home?.isOwner ? (
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={isLoading || !home}
+                onClick={() => setIsDeleteDialogOpen(true)}
+              >
+                <Trash2 data-icon="inline-start" />
+                Delete
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                disabled={isLoading || !home}
+                onClick={() => setIsLeaveDialogOpen(true)}
+              >
+                <LogOut data-icon="inline-start" />
+                Leave Home
+              </Button>
+            )}
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="flex flex-col h-full">
@@ -147,17 +147,19 @@ export function HomeDetailsClient() {
         </Card>
 
         <Card className="flex flex-col h-full">
-          <CardHeader className="flex flex-row items-center">
+          <CardHeader>
             <CardTitle>Bound Data Source</CardTitle>
-            {home?.dataSource?.id ? (
-              <Link
-                href={`/data-sources/${home.dataSource.id}`}
-                className={buttonVariants({ size: 'xs', variant: 'link' })}
-              >
-                <ExternalLink />
-                View
-              </Link>
-            ) : null}
+            <CardAction>
+              {home?.dataSource?.id ? (
+                <Link
+                  href={`/data-sources/${home.dataSource.id}`}
+                  className={buttonVariants({ size: 'xs', variant: 'link' })}
+                >
+                  <ExternalLink />
+                  View
+                </Link>
+              ) : null}
+            </CardAction>
           </CardHeader>
           <CardContent className="flex flex-col gap-6 text-sm flex-1">
             <div className="flex items-center justify-between">
@@ -185,26 +187,29 @@ export function HomeDetailsClient() {
           </CardContent>
         </Card>
 
-        {home?.isOwner && (
+        {shouldShowSharing && (
           <div className="md:col-span-2">
             <HomeSharingCard
               homeId={id}
-              isOwner={home.isOwner}
+              isOwner={home?.isOwner ?? isOwner}
+              isLoading={isLoading}
             />
           </div>
         )}
 
         <Card className="flex flex-col h-full">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle>Location</CardTitle>
-            {isLoading ? (
-              <Skeleton className="h-6 w-32" />
-            ) : home?.location?.latitude != null && home?.location?.longitude != null ? (
-              <div className="font-mono text-xs rounded bg-muted px-2 py-1 text-muted-foreground flex items-center gap-1">
-                <MapPin className="size-3" />
-                {home.location.latitude}, {home.location.longitude}
-              </div>
-            ) : null}
+            <CardAction>
+              {isLoading ? (
+                <Skeleton className="h-6 w-32" />
+              ) : home?.location?.latitude != null && home?.location?.longitude != null ? (
+                <div className="flex items-center gap-1 rounded bg-muted px-2 py-1 font-mono text-muted-foreground text-xs">
+                  <MapPin className="size-3" />
+                  {home.location.latitude}, {home.location.longitude}
+                </div>
+              ) : null}
+            </CardAction>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col justify-center">
             {isLoading ? (

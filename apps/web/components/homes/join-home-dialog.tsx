@@ -66,7 +66,7 @@ export function JoinHomeDialog({ open, onOpenChange, onSuccess }: JoinHomeDialog
         }
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle>Join Home</DialogTitle>
           <DialogDescription>

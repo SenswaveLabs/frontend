@@ -1,9 +1,7 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import MapGL, { Marker, NavigationControl } from '@vis.gl/react-maplibre';
-import { useThemeStore } from '@workspace/stores/theme';
-import { Theme } from '@workspace/types/theme';
+import MapGL, { type MapRef, Marker, NavigationControl } from '@vis.gl/react-maplibre';
 import { Button } from '@workspace/ui/button';
 import { Field, FieldError, FieldLabel } from '@workspace/ui/field';
 import { Input } from '@workspace/ui/input';
@@ -11,9 +9,10 @@ import { Spinner } from '@workspace/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/tooltip';
 import { LocateFixed, MapPin } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FieldError as RHFFieldError } from 'react-hook-form';
 import { toast } from 'sonner';
+import { osmStyle } from '@/lib/utils/map-styles';
 
 const defaultLat = 52.2297;
 const defaultLng = 21.0122;
@@ -48,13 +47,17 @@ export function LocationPicker({
   latInvalid = false,
   lngInvalid = false,
 }: LocationPickerProps) {
-  const theme = useThemeStore((state) => state.theme);
   const [isLocating, setIsLocating] = useState(false);
+  const mapRef = useRef<MapRef>(null);
 
-  const mapStyle =
-    theme === Theme.Dark
-      ? 'https://tiles.openfreemap.org/styles/dark'
-      : 'https://tiles.openfreemap.org/styles/positron';
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      mapRef.current?.resize();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const mapStyle = osmStyle;
 
   const [viewState, setViewState] = useState({
     latitude: latitude ?? defaultLat,
@@ -182,11 +185,18 @@ export function LocationPicker({
 
       <div className="relative w-full h-72 sm:h-80 rounded-md border overflow-hidden bg-muted/20">
         <MapGL
+          ref={mapRef}
           mapLib={maplibregl}
           {...viewState}
           onMove={(evt) => setViewState(evt.viewState)}
           mapStyle={mapStyle}
           style={{ width: '100%', height: '100%' }}
+          onLoad={() => {
+            mapRef.current?.resize();
+          }}
+          onError={(e) => {
+            console.error('MapLibre error event:', e);
+          }}
           onClick={(evt) => {
             if (disabled) return;
             const lat = Number(evt.lngLat.lat.toFixed(6));

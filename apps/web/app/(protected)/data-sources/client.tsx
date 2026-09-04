@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { DataPagination } from '@/components/data-pagination';
 import { AddDataSourceDialog } from '@/components/data-sources/add-data-source-dialog';
 import { DataSourcesTable } from '@/components/data-sources/data-sources-table';
+import { PageHeader } from '@/components/patterns/page-header';
 import { useDataSources } from '@/hooks/api/use-data-sources';
 
 export function DataSourcesClient() {
@@ -22,16 +23,19 @@ export function DataSourcesClient() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Data Sources</h1>
-        <Button
-          size="sm"
-          onClick={() => setIsAddDialogOpen(true)}
-        >
-          <Plus />
-          Add Data Source
-        </Button>
-      </div>
+      <PageHeader
+        title="Data Sources"
+        description="Configure MQTT connectivity and inspect broker activity."
+        actions={
+          <Button
+            size="sm"
+            onClick={() => setIsAddDialogOpen(true)}
+          >
+            <Plus data-icon="inline-start" />
+            Add Data Source
+          </Button>
+        }
+      />
       <DataSourcesTable
         items={items}
         isLoading={isLoading}

@@ -7,6 +7,7 @@ import { DataPagination } from '@/components/data-pagination';
 import { AddHomeDialog } from '@/components/homes/add-home-dialog';
 import { HomesTable } from '@/components/homes/homes-table';
 import { JoinHomeDialog } from '@/components/homes/join-home-dialog';
+import { PageHeader } from '@/components/patterns/page-header';
 import { useHomes } from '@/hooks/api/use-homes';
 
 export function HomesClient() {
@@ -24,26 +25,29 @@ export function HomesClient() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Homes</h1>
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setIsJoinDialogOpen(true)}
-          >
-            <LogIn data-icon="inline-start" />
-            Join Home
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => setIsAddDialogOpen(true)}
-          >
-            <Plus data-icon="inline-start" />
-            Add Home
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Homes"
+        description="Organize locations, data-source bindings, and member access."
+        actions={
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsJoinDialogOpen(true)}
+            >
+              <LogIn data-icon="inline-start" />
+              Join Home
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setIsAddDialogOpen(true)}
+            >
+              <Plus data-icon="inline-start" />
+              Add Home
+            </Button>
+          </>
+        }
+      />
 
       <HomesTable
         items={items}

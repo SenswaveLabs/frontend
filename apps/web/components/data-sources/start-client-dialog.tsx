@@ -56,7 +56,7 @@ export function StartClientDialog({ open, onOpenChange, onSubmit, isStarting }: 
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle>Start Broker Client</DialogTitle>
           <DialogDescription>Enter client credentials to initiate the broker connection.</DialogDescription>
@@ -106,8 +106,10 @@ export function StartClientDialog({ open, onOpenChange, onSubmit, isStarting }: 
                       <Button
                         type="button"
                         variant="ghost"
-                        className="h-8 w-8"
-                        onClick={() => setShowPassword(!showPassword)}
+                        size="icon-sm"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword((isVisible) => !isVisible)}
                         disabled={isStarting}
                       >
                         {showPassword ? <EyeOff /> : <Eye />}

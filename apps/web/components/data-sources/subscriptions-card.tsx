@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from '@workspace/ui/alert-dialog';
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Spinner } from '@workspace/ui/spinner';
 import { TooltipProvider } from '@workspace/ui/tooltip';
@@ -53,16 +53,18 @@ export function SubscriptionsCard({ brokerId }: SubscriptionsCardProps) {
   return (
     <TooltipProvider delay={300}>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardHeader>
           <CardTitle>Subscriptions</CardTitle>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setIsAddDialogOpen(true)}
-          >
-            <Plus data-icon="inline-start" />
-            Add Topic
-          </Button>
+          <CardAction>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsAddDialogOpen(true)}
+            >
+              <Plus data-icon="inline-start" />
+              Add Topic
+            </Button>
+          </CardAction>
         </CardHeader>
 
         <CardContent>

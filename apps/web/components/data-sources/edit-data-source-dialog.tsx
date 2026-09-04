@@ -10,19 +10,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@workspace/ui/components/dialog';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/components/field';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@workspace/ui/components/select';
-import { Spinner } from '@workspace/ui/components/spinner';
+} from '@workspace/ui/dialog';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/field';
 import { Input } from '@workspace/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@workspace/ui/input-group';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/select';
+import { Spinner } from '@workspace/ui/spinner';
 import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -170,7 +163,7 @@ export function EditDataSourceDialog({ brokerId, open, onOpenChange, onSuccess }
         }
       }}
     >
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>Edit Data Source</DialogTitle>
           <DialogDescription>Update connection parameters for this MQTT Broker data source.</DialogDescription>
@@ -390,8 +383,10 @@ export function EditDataSourceDialog({ brokerId, open, onOpenChange, onSuccess }
                         <Button
                           type="button"
                           variant="ghost"
-                          className="h-8 w-8"
-                          onClick={() => setShowPassword(!showPassword)}
+                          size="icon-sm"
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          aria-pressed={showPassword}
+                          onClick={() => setShowPassword((isVisible) => !isVisible)}
                           disabled={isDisabled}
                         >
                           {showPassword ? <EyeOff /> : <Eye />}

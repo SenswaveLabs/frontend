@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { LiveStatusIndicator } from '@/components/dashboard/devices/live-status-indicator';
 import { GridDashboard } from '@/components/dashboards/grid-dashboard';
 import { GridEditor } from '@/components/dashboards/grid-editor';
+import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useLiveUpdates } from '@/components/providers/live-updates-provider';
 import { useDashboards, useDisplayedDashboard } from '@/hooks/api/use-dashboards';
@@ -56,20 +57,20 @@ export function DashboardDetailsClient() {
     );
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-3">
-        <Link
-          href={`/devices/${deviceId}/dashboards`}
-          className={buttonVariants({ variant: 'outline', size: 'icon' })}
-        >
-          <ArrowLeft />
-          <span className="sr-only">Back to dashboards</span>
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          <p className="text-sm text-muted-foreground">{device?.name}</p>
-        </div>
-        <LiveStatusIndicator className="ml-auto" />
-      </div>
+      <PageHeader
+        title={title}
+        description={device?.name}
+        status={<LiveStatusIndicator />}
+        actions={
+          <Link
+            href={`/devices/${deviceId}/dashboards`}
+            aria-label="Back to dashboards"
+            className={buttonVariants({ variant: 'outline', size: 'icon' })}
+          >
+            <ArrowLeft />
+          </Link>
+        }
+      />
       <Tabs defaultValue="view">
         <TabsList>
           <TabsTrigger value="view">Dashboard</TabsTrigger>

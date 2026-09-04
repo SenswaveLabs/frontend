@@ -109,7 +109,7 @@ export function OperationDetailsDialog({
         open={open}
         onOpenChange={onOpenChange}
       >
-        <DialogContent className="max-h-[calc(100svh-3rem)] overflow-y-auto sm:max-w-3xl">
+        <DialogContent size="lg">
           <DialogHeader>
             <DialogTitle>{operation?.name ?? 'Operation details'}</DialogTitle>
             <DialogDescription>Read-only MQTT configuration for this device function.</DialogDescription>

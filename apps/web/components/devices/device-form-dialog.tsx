@@ -143,7 +143,7 @@ export function DeviceFormDialog({ open, onOpenChange, mode, homeId, device, onS
         }
       }}
     >
-      <DialogContent className="sm:max-w-lg overflow-y-auto">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle>{mode === 'add' ? 'Add Device' : 'Edit Device'}</DialogTitle>
           <DialogDescription>

@@ -62,7 +62,7 @@ export function AddSubscriptionDialog({ brokerId, open, onOpenChange, onSuccess 
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle>Add Subscription</DialogTitle>
           <DialogDescription>

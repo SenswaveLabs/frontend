@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Metadata } from 'next';
+import { PageHeader } from '@/components/patterns/page-header';
 
 export const metadata: Metadata = {
   title: 'Settings',
@@ -8,10 +9,10 @@ export const metadata: Metadata = {
 export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground text-sm">Configure your personal and application options.</p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Configure your personal and application options."
+      />
       <Card>
         <CardHeader>
           <CardTitle>User Preferences</CardTitle>

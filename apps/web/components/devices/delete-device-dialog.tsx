@@ -50,7 +50,7 @@ export function DeleteDeviceDialog({ deviceId, deviceName, open, onOpenChange, o
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Device</AlertDialogTitle>
-          <AlertDialogDescription className="space-y-2">
+          <AlertDialogDescription className="flex flex-col gap-2">
             <span>
               Are you sure you want to delete <strong className="text-foreground">{deviceName ?? 'this device'}</strong>
               ? This action cannot be undone.

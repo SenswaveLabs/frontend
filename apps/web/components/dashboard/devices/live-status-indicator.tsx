@@ -1,9 +1,9 @@
 'use client';
 
-import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
 import { cn } from '@workspace/ui/lib/utils';
 import { Spinner } from '@workspace/ui/spinner';
+import { StatusBadge, type StatusTone } from '@workspace/ui/status-badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/tooltip';
 import { RadioTower, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
@@ -26,28 +26,32 @@ export function LiveStatusIndicator({ className, onRefreshData }: LiveStatusIndi
   );
 
   let label = 'Live updates offline';
-  let dotClass = 'bg-muted-foreground';
+  let tone: StatusTone = 'neutral';
+  let pulse = false;
   let tooltipMessage = 'Live updates are not connected. You can refresh device data manually.';
 
   if (status === 'connected' && isSubscribedToCurrentHome) {
     label = 'Live';
-    dotClass = 'bg-emerald-500';
+    tone = 'positive';
     tooltipMessage = 'Real-time updates active for this home.';
   } else if (status === 'connecting') {
     label = 'Connecting...';
-    dotClass = 'bg-amber-500 animate-pulse';
+    tone = 'warning';
+    pulse = true;
     tooltipMessage = 'Connecting to live updates hub...';
   } else if (status === 'reconnecting') {
     label = 'Reconnecting...';
-    dotClass = 'bg-amber-500 animate-pulse';
+    tone = 'warning';
+    pulse = true;
     tooltipMessage = 'Attempting to restore real-time connection...';
   } else if (status === 'connected' && !isSubscribedToCurrentHome) {
     label = 'Syncing...';
-    dotClass = 'bg-amber-500 animate-pulse';
+    tone = 'warning';
+    pulse = true;
     tooltipMessage = 'Subscribing to current home updates...';
   } else if (status === 'unavailable') {
     label = 'Offline';
-    dotClass = 'bg-rose-500';
+    tone = 'critical';
     tooltipMessage = error ? `Live updates unavailable: ${error}` : 'Live updates unavailable. Using REST refresh.';
   }
 
@@ -81,16 +85,13 @@ export function LiveStatusIndicator({ className, onRefreshData }: LiveStatusIndi
       <Tooltip>
         <TooltipTrigger
           render={
-            <Badge
-              variant="outline"
-              className="inline-flex items-center gap-1.5 font-normal text-xs py-0.5 px-2 cursor-default select-none bg-background/50"
-            >
-              <span
-                className={cn('size-1.5 rounded-full shrink-0', dotClass)}
-                aria-hidden="true"
-              />
-              <span>{label}</span>
-            </Badge>
+            <StatusBadge
+              tone={tone}
+              label={label}
+              indicator
+              pulse={pulse}
+              className="cursor-default select-none font-normal"
+            />
           }
         />
         <TooltipContent className="max-w-xs text-xs">

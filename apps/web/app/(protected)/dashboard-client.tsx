@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DeviceCard } from '@/components/dashboard/devices/device-card';
 import { LiveStatusIndicator } from '@/components/dashboard/devices/live-status-indicator';
 import { DataPagination } from '@/components/data-pagination';
+import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useLiveUpdates } from '@/components/providers/live-updates-provider';
 import { useDashboardDevices } from '@/hooks/api/use-dashboard-devices';
@@ -174,9 +175,10 @@ export function DashboardClient() {
   if (homeError) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        </div>
+        <PageHeader
+          title="Dashboard"
+          description="Live device state and controls for the current home."
+        />
 
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
@@ -200,9 +202,10 @@ export function DashboardClient() {
   if (!currentHomeId) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        </div>
+        <PageHeader
+          title="Dashboard"
+          description="Live device state and controls for the current home."
+        />
 
         <Empty className="py-16 border border-dashed rounded-xl bg-card">
           <EmptyHeader>
@@ -231,15 +234,12 @@ export function DashboardClient() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">{currentHome?.name ?? 'Dashboard'}</h1>
-          <LiveStatusIndicator onRefreshData={handleDataRefresh} />
-        </div>
-
-        <div className="flex items-center gap-2">
-          {rooms.length > 0 && (
+      <PageHeader
+        title={currentHome?.name ?? 'Dashboard'}
+        description="Live device state and controls for the current home."
+        status={<LiveStatusIndicator onRefreshData={handleDataRefresh} />}
+        actions={
+          rooms.length > 0 && (
             <Select
               value={selectedRoomId ?? 'all'}
               onValueChange={(val) => handleRoomChange(val === 'all' ? null : val)}
@@ -270,9 +270,9 @@ export function DashboardClient() {
                 </SelectGroup>
               </SelectContent>
             </Select>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {/* Data Source warning alert if missing or disconnected */}
       {currentHome && !isDataSourceConnected && (
@@ -291,6 +291,7 @@ export function DashboardClient() {
                 className={buttonVariants({
                   size: 'xs',
                   variant: 'outline',
+                  className: 'min-h-11 text-foreground sm:min-h-0',
                 })}
               >
                 <ExternalLink data-icon="inline-start" />

@@ -12,7 +12,7 @@ import {
 } from '@workspace/ui/alert-dialog';
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Spinner } from '@workspace/ui/spinner';
@@ -29,16 +29,18 @@ import { HomeSharingDto } from '@/lib/schemas/home-sharings';
 interface HomeSharingCardProps {
   homeId: string;
   isOwner?: boolean;
+  isLoading?: boolean;
 }
 
-export function HomeSharingCard({ homeId, isOwner = false }: HomeSharingCardProps) {
-  const { sharings, isLoading, refresh } = useHomeSharings(homeId, isOwner);
+export function HomeSharingCard({ homeId, isOwner = false, isLoading: isHomeLoading = false }: HomeSharingCardProps) {
+  const { sharings, isLoading: isSharingsLoading, refresh } = useHomeSharings(homeId, isOwner && !isHomeLoading);
+  const isLoading = isHomeLoading || isSharingsLoading;
   const { deleteSharing, isDeleting } = useDeleteHomeSharing();
 
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [targetRevoke, setTargetRevoke] = useState<HomeSharingDto | null>(null);
 
-  if (!isOwner) {
+  if (!isOwner && !isHomeLoading) {
     return null;
   }
 
@@ -57,25 +59,31 @@ export function HomeSharingCard({ homeId, isOwner = false }: HomeSharingCardProp
   return (
     <TooltipProvider delay={300}>
       <Card className="flex flex-col h-full w-full">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="size-5 text-muted-foreground" />
             Home Sharing
           </CardTitle>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setIsInviteOpen(true)}
-          >
-            <UserPlus data-icon="inline-start" />
-            Invite User
-          </Button>
+          <CardAction>
+            {isHomeLoading ? (
+              <Skeleton className="h-8 w-24 rounded-md" />
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsInviteOpen(true)}
+              >
+                <UserPlus data-icon="inline-start" />
+                Invite User
+              </Button>
+            )}
+          </CardAction>
         </CardHeader>
 
         <CardContent className="flex flex-col flex-1 justify-between gap-4">
           {isLoading || sharings.length > 0 ? (
             <div className="rounded-md border">
-              <Table>
+              <Table density="compact">
                 <TableHeader>
                   <TableRow>
                     <TableHead>User Email</TableHead>

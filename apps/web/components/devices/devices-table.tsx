@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { DeleteDeviceDialog } from '@/components/devices/delete-device-dialog';
 import { DeviceFormDialog } from '@/components/devices/device-form-dialog';
+import { DataTableFrame } from '@/components/patterns/data-table-frame';
 import { getDeviceIconComponent, getHomeIconComponent } from '@/components/ui/icon-picker';
 import type { DeviceListItem } from '@/lib/schemas/devices';
 import { formatDate } from '@/lib/utils/date';
@@ -44,8 +45,11 @@ export function DevicesTable({ items = [], isLoading, showHomeColumn = false, on
 
   return (
     <TooltipProvider delay={300}>
-      <div className="rounded-md border">
-        <Table className="w-full table-fixed min-w-160">
+      <DataTableFrame label="Devices">
+        <Table
+          density="comfortable"
+          className="w-full table-fixed min-w-160"
+        >
           <TableHeader>
             <TableRow>
               <TableHead className={showHomeColumn ? 'w-[24%]' : 'w-[34%]'}>Name</TableHead>
@@ -229,7 +233,7 @@ export function DevicesTable({ items = [], isLoading, showHomeColumn = false, on
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTableFrame>
 
       <DeviceFormDialog
         mode="edit"

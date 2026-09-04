@@ -3,7 +3,7 @@
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@workspace/ui/alert';
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
@@ -34,16 +34,18 @@ export function OperationsSection({ deviceId, canManage }: OperationsSectionProp
   return (
     <TooltipProvider delay={300}>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardHeader>
           <CardTitle>Operations</CardTitle>
           {canManage && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setIsCreateDialogOpen(true)}
-            >
-              <Plus data-icon="inline-start" /> Add Operation
-            </Button>
+            <CardAction>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsCreateDialogOpen(true)}
+              >
+                <Plus data-icon="inline-start" /> Add Operation
+              </Button>
+            </CardAction>
           )}
         </CardHeader>
         <CardContent>
@@ -64,7 +66,7 @@ export function OperationsSection({ deviceId, canManage }: OperationsSectionProp
             </Alert>
           ) : isLoading ? (
             <div className="rounded-md border">
-              <Table>
+              <Table density="compact">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
@@ -115,7 +117,7 @@ export function OperationsSection({ deviceId, canManage }: OperationsSectionProp
             </Empty>
           ) : (
             <div className="rounded-md border">
-              <Table>
+              <Table density="compact">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>

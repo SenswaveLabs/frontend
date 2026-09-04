@@ -1,7 +1,6 @@
-import { Button } from '@workspace/ui/button';
+import { IconAction } from '@workspace/ui/icon-action';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/tooltip';
 import { Trash2 } from 'lucide-react';
 import { SubscriptionDto } from '@/lib/schemas/data-sources';
 import { formatDate } from '@/lib/utils/date';
@@ -15,7 +14,7 @@ interface SubscriptionsTableProps {
 export function SubscriptionsTable({ items, isLoading, onDelete }: SubscriptionsTableProps) {
   return (
     <div className="rounded-md border">
-      <Table>
+      <Table density="compact">
         <TableHeader>
           <TableRow>
             <TableHead>Topic Filter</TableHead>
@@ -45,21 +44,13 @@ export function SubscriptionsTable({ items, isLoading, onDelete }: Subscriptions
                     {sub.createdAt ? formatDate(sub.createdAt) : '-'}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => onDelete(sub)}
-                          >
-                            <Trash2 className="text-destructive" />
-                            <span className="sr-only">Delete subscription</span>
-                          </Button>
-                        }
-                      />
-                      <TooltipContent>Delete subscription</TooltipContent>
-                    </Tooltip>
+                    <IconAction
+                      label="Delete subscription"
+                      icon={Trash2}
+                      variant="ghost"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(sub)}
+                    />
                   </TableCell>
                 </TableRow>
               ))}

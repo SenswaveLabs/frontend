@@ -1,8 +1,8 @@
-import { Badge } from '@workspace/ui/badge';
-import { Button } from '@workspace/ui/button';
+import { IconAction } from '@workspace/ui/icon-action';
 import { Skeleton } from '@workspace/ui/skeleton';
+import { StatusBadge } from '@workspace/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@workspace/ui/tooltip';
+import { TooltipProvider } from '@workspace/ui/tooltip';
 import { FileText } from 'lucide-react';
 import { SessionDto } from '@/lib/schemas/data-sources';
 import { formatDate } from '@/lib/utils/date';
@@ -17,7 +17,7 @@ export function SessionsTable({ sessions, isLoading, onViewLogs }: SessionsTable
   return (
     <TooltipProvider delay={300}>
       <div className="rounded-md border min-h-71.75">
-        <Table>
+        <Table density="compact">
           <TableHeader>
             <TableRow>
               <TableHead>Session ID</TableHead>
@@ -63,19 +63,16 @@ export function SessionsTable({ sessions, isLoading, onViewLogs }: SessionsTable
                   <TableCell className="font-mono text-xs font-medium">{session.id}</TableCell>
                   <TableCell>
                     {session.isFinished ? (
-                      <Badge
-                        variant="secondary"
-                        className="font-normal"
-                      >
-                        Finished
-                      </Badge>
+                      <StatusBadge
+                        tone="neutral"
+                        label="Finished"
+                      />
                     ) : (
-                      <Badge
-                        variant="default"
-                        className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400 border-emerald-500/30 font-normal"
-                      >
-                        Active
-                      </Badge>
+                      <StatusBadge
+                        tone="positive"
+                        label="Active"
+                        indicator
+                      />
                     )}
                   </TableCell>
                   <TableCell className="text-muted-foreground whitespace-nowrap">
@@ -85,21 +82,12 @@ export function SessionsTable({ sessions, isLoading, onViewLogs }: SessionsTable
                     {formatDate(session.updatedAt)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => onViewLogs(session.id)}
-                          >
-                            <FileText />
-                            <span className="sr-only">View Logs</span>
-                          </Button>
-                        }
-                      />
-                      <TooltipContent>View Logs</TooltipContent>
-                    </Tooltip>
+                    <IconAction
+                      label="View logs"
+                      icon={FileText}
+                      variant="ghost"
+                      onClick={() => onViewLogs(session.id)}
+                    />
                   </TableCell>
                 </TableRow>
               ))

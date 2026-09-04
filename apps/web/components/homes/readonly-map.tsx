@@ -1,11 +1,11 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import MapGL, { Marker, NavigationControl } from '@vis.gl/react-maplibre';
-import { useThemeStore } from '@workspace/stores/theme';
-import { Theme } from '@workspace/types/theme';
+import MapGL, { type MapRef, Marker, NavigationControl } from '@vis.gl/react-maplibre';
 import { MapPin } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
+import { useEffect, useRef } from 'react';
+import { osmStyle } from '@/lib/utils/map-styles';
 
 interface ReadOnlyMapProps {
   latitude: number;
@@ -13,16 +13,21 @@ interface ReadOnlyMapProps {
 }
 
 export function ReadOnlyMap({ latitude, longitude }: ReadOnlyMapProps) {
-  const theme = useThemeStore((state) => state.theme);
+  const mapRef = useRef<MapRef>(null);
 
-  const mapStyle =
-    theme === Theme.Dark
-      ? 'https://tiles.openfreemap.org/styles/dark'
-      : 'https://tiles.openfreemap.org/styles/positron';
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      mapRef.current?.resize();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const mapStyle = osmStyle;
 
   return (
     <div className="relative w-full h-96 rounded-md border overflow-hidden bg-muted/20">
       <MapGL
+        ref={mapRef}
         mapLib={maplibregl}
         initialViewState={{
           latitude,
@@ -31,6 +36,12 @@ export function ReadOnlyMap({ latitude, longitude }: ReadOnlyMapProps) {
         }}
         mapStyle={mapStyle}
         style={{ width: '100%', height: '100%' }}
+        onLoad={() => {
+          mapRef.current?.resize();
+        }}
+        onError={(e) => {
+          console.error('MapLibre ReadOnlyMap error:', e);
+        }}
       >
         <NavigationControl
           position="top-right"

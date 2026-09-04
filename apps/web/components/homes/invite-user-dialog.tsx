@@ -115,7 +115,7 @@ export function InviteUserDialog({ homeId, open, onOpenChange, onSuccess }: Invi
         }
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="md">
         {createdResult ? (
           <>
             <DialogHeader>

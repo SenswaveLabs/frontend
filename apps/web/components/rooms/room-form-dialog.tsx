@@ -2,14 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@workspace/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@workspace/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/field';
 import { Input } from '@workspace/ui/input';
 import { Spinner } from '@workspace/ui/spinner';
@@ -17,6 +9,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { FormDialog } from '@/components/patterns/form-dialog';
 import { useCreateRoom, useUpdateRoom } from '@/hooks/api/use-rooms';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import {
@@ -80,52 +73,20 @@ export function RoomFormDialog({ open, onOpenChange, homeId, room, onSuccess }: 
   const isSaveDisabled = isSubmitting || (isEditing && !form.formState.isDirty);
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
+      pending={isSubmitting}
+      size="md"
+      title={isEditing ? 'Edit Room' : 'Add Room'}
+      description={isEditing ? 'Update the details for this room.' : 'Add a new room to organize your devices.'}
       onOpenChange={(nextOpen) => {
-        if (!isSubmitting) {
-          if (!nextOpen) {
-            form.reset();
-          }
-          onOpenChange(nextOpen);
+        if (!nextOpen) {
+          form.reset();
         }
+        onOpenChange(nextOpen);
       }}
-    >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Room' : 'Add Room'}</DialogTitle>
-          <DialogDescription>
-            {isEditing ? 'Update the details for this room.' : 'Add a new room to organize your devices.'}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form
-          id="room-form"
-          onSubmit={form.handleSubmit(onSubmit)}
-        >
-          <FieldGroup>
-            <Controller
-              name="name"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="room-name">Name</FieldLabel>
-                  <Input
-                    {...field}
-                    id="room-name"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="e.g. Living Room"
-                    disabled={isSubmitting}
-                    autoFocus
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-          </FieldGroup>
-        </form>
-
-        <DialogFooter className="mt-4">
+      footer={
+        <>
           <Button
             type="button"
             variant="outline"
@@ -142,8 +103,33 @@ export function RoomFormDialog({ open, onOpenChange, homeId, room, onSuccess }: 
             {isSubmitting && <Spinner data-icon="inline-start" />}
             {isEditing ? 'Save Changes' : 'Create Room'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </>
+      }
+    >
+      <form
+        id="room-form"
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
+        <FieldGroup>
+          <Controller
+            name="name"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="room-name">Name</FieldLabel>
+                <Input
+                  {...field}
+                  id="room-name"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="e.g. Living Room"
+                  disabled={isSubmitting}
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+        </FieldGroup>
+      </form>
+    </FormDialog>
   );
 }

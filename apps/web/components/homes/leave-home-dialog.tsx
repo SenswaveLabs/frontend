@@ -1,17 +1,8 @@
 'use client';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@workspace/ui/alert-dialog';
-import { Spinner } from '@workspace/ui/spinner';
+import { LogOut } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConfirmActionDialog } from '@/components/patterns/confirm-action-dialog';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useLeaveHome } from '@/hooks/api/use-home-sharings';
 import { handleApiError } from '@/lib/api/handle-api-error';
@@ -41,36 +32,15 @@ export function LeaveHomeDialog({ homeId, homeName, open, onOpenChange, onSucces
   };
 
   return (
-    <AlertDialog
+    <ConfirmActionDialog
       open={open}
-      onOpenChange={(nextOpen) => {
-        if (!isLeaving) {
-          onOpenChange(nextOpen);
-        }
-      }}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Leave {homeName ?? 'Home'}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to leave this home? You will lose access to all devices and rooms in this home.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isLeaving}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            onClick={(e) => {
-              e.preventDefault();
-              void handleLeave();
-            }}
-            disabled={isLeaving}
-          >
-            {isLeaving && <Spinner data-icon="inline-start" />}
-            Leave Home
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      onOpenChange={onOpenChange}
+      pending={isLeaving}
+      title={`Leave ${homeName ?? 'Home'}?`}
+      description="Are you sure you want to leave this home? You will lose access to all devices and rooms in this home."
+      actionLabel="Leave Home"
+      actionIcon={LogOut}
+      onAction={handleLeave}
+    />
   );
 }

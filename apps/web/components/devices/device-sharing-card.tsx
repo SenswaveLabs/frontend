@@ -13,7 +13,7 @@ import {
 } from '@workspace/ui/alert-dialog';
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@workspace/ui/dialog';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Field, FieldGroup, FieldLabel } from '@workspace/ui/field';
@@ -82,16 +82,18 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
   return (
     <TooltipProvider delay={300}>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardHeader>
           <CardTitle>Device Sharing</CardTitle>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleOpenCreate}
-          >
-            <Plus data-icon="inline-start" />
-            Set Access
-          </Button>
+          <CardAction>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleOpenCreate}
+            >
+              <Plus data-icon="inline-start" />
+              Set Access
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent>
           {error ? (
@@ -111,7 +113,7 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
             </Alert>
           ) : isLoading ? (
             <div className="rounded-md border">
-              <Table>
+              <Table density="compact">
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>
@@ -161,7 +163,7 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
             </Empty>
           ) : (
             <div className="rounded-md border">
-              <Table>
+              <Table density="compact">
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>

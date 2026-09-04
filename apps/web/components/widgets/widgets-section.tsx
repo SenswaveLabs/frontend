@@ -3,7 +3,7 @@
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@workspace/ui/alert';
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@workspace/ui/dialog';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/field';
@@ -11,6 +11,7 @@ import { Input } from '@workspace/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/select';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Spinner } from '@workspace/ui/spinner';
+import { StatusBadge } from '@workspace/ui/status-badge';
 import { Switch } from '@workspace/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@workspace/ui/tooltip';
@@ -460,17 +461,19 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
   return (
     <TooltipProvider delay={300}>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardHeader>
           <CardTitle>Widgets</CardTitle>
           {canManage && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setIsCreateOpen(true)}
-            >
-              <Plus data-icon="inline-start" />
-              Add Widget
-            </Button>
+            <CardAction>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsCreateOpen(true)}
+              >
+                <Plus data-icon="inline-start" />
+                Add Widget
+              </Button>
+            </CardAction>
           )}
         </CardHeader>
         <CardContent>
@@ -491,7 +494,7 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
             </Alert>
           ) : isLoading ? (
             <div className="rounded-md border">
-              <Table>
+              <Table density="compact">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
@@ -551,7 +554,7 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
             </Empty>
           ) : (
             <div className="rounded-md border">
-              <Table>
+              <Table density="compact">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
@@ -574,12 +577,11 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
                       <TableCell className="text-muted-foreground">{widget.operationName}</TableCell>
                       <TableCell>
                         {widget.enabled ? (
-                          <Badge
-                            variant="default"
-                            className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400 border-emerald-500/30 font-normal"
-                          >
-                            Active
-                          </Badge>
+                          <StatusBadge
+                            tone="positive"
+                            label="Active"
+                            indicator
+                          />
                         ) : (
                           <Badge variant="outline">Disabled</Badge>
                         )}

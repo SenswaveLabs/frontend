@@ -1,17 +1,8 @@
 'use client';
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@workspace/ui/alert-dialog';
-import { Button } from '@workspace/ui/button';
-import { Spinner } from '@workspace/ui/spinner';
+import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConfirmActionDialog } from '@/components/patterns/confirm-action-dialog';
 import { useDeleteOperation } from '@/hooks/api/use-operations';
 import { handleApiError } from '@/lib/api/handle-api-error';
 
@@ -43,29 +34,21 @@ export function DeleteOperationDialog({
   };
 
   return (
-    <AlertDialog
+    <ConfirmActionDialog
       open={open}
-      onOpenChange={(nextOpen) => !isDeleting && onOpenChange(nextOpen)}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Operation</AlertDialogTitle>
-          <AlertDialogDescription>
-            Delete <strong className="text-foreground">{operation?.name ?? 'this operation'}</strong>? This action
-            cannot be undone. Operations used by a widget or device tile cannot be deleted.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-          <Button
-            variant="destructive"
-            disabled={isDeleting || !operation}
-            onClick={() => void handleDelete()}
-          >
-            {isDeleting && <Spinner data-icon="inline-start" />} Delete Operation
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      onOpenChange={onOpenChange}
+      pending={isDeleting}
+      disabled={!operation}
+      title="Delete Operation"
+      description={
+        <>
+          Delete <strong className="text-foreground">{operation?.name ?? 'this operation'}</strong>? This action cannot
+          be undone. Operations used by a widget or device tile cannot be deleted.
+        </>
+      }
+      actionLabel="Delete Operation"
+      actionIcon={Trash2}
+      onAction={handleDelete}
+    />
   );
 }

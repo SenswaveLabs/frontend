@@ -32,7 +32,10 @@ export function SessionLogsDialog({ brokerId, sessionId, open, onOpenChange }: S
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col">
+      <DialogContent
+        size="lg"
+        className="flex flex-col"
+      >
         <DialogHeader>
           <DialogTitle>Session Logs</DialogTitle>
           <DialogDescription className="font-mono text-xs truncate">

@@ -3,10 +3,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, buttonVariants } from '@workspace/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@workspace/ui/card';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/components/field';
-import { Spinner } from '@workspace/ui/components/spinner';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/field';
 import { Input } from '@workspace/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@workspace/ui/input-group';
+import { Spinner } from '@workspace/ui/spinner';
 import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -101,9 +101,11 @@ export function SignUpForm() {
                   <Input
                     {...field}
                     id="sign-up-form-email"
+                    type="email"
                     aria-invalid={fieldState.invalid}
                     placeholder="name@example.com"
-                    autoComplete="off"
+                    autoComplete="email"
+                    spellCheck={false}
                     disabled={isRegistering}
                   />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -124,14 +126,17 @@ export function SignUpForm() {
                       type={showPassword ? 'text' : 'password'}
                       placeholder="••••••••"
                       aria-invalid={fieldState.invalid}
+                      autoComplete="new-password"
                       disabled={isRegistering}
                     />
                     <InputGroupAddon align="inline-end">
                       <Button
                         type="button"
                         variant="ghost"
-                        className="h-8 w-8"
-                        onClick={() => setShowPassword(!showPassword)}
+                        size="icon-sm"
+                        aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword((isVisible) => !isVisible)}
                         disabled={isRegistering}
                       >
                         {showPassword ? <EyeOff /> : <Eye />}
@@ -148,7 +153,7 @@ export function SignUpForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="sign-up-form-confirmPassword">Password</FieldLabel>
+                  <FieldLabel htmlFor="sign-up-form-confirmPassword">Confirm password</FieldLabel>
                   <InputGroup>
                     <InputGroupInput
                       {...field}
@@ -156,14 +161,17 @@ export function SignUpForm() {
                       type={showPassword ? 'text' : 'password'}
                       placeholder="••••••••"
                       aria-invalid={fieldState.invalid}
+                      autoComplete="new-password"
                       disabled={isRegistering}
                     />
                     <InputGroupAddon align="inline-end">
                       <Button
                         type="button"
                         variant="ghost"
-                        className="h-8 w-8"
-                        onClick={() => setShowPassword(!showPassword)}
+                        size="icon-sm"
+                        aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword((isVisible) => !isVisible)}
                         disabled={isRegistering}
                       >
                         {showPassword ? <EyeOff /> : <Eye />}
@@ -198,7 +206,7 @@ export function SignUpForm() {
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{' '}
           <Link
-            className={buttonVariants({ variant: 'link', size: 'sm' })}
+            className="font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
             href="/sign-in"
           >
             Sign in
