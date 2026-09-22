@@ -49,9 +49,7 @@ next-env.d.ts
 !.vscode/extensions.json
 
 .pnpm-store
-.agents
 skills-lock.json
-.codex
 graphify-out
 .serena
 .impeccable
