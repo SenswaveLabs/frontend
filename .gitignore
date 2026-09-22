@@ -53,3 +53,6 @@ skills-lock.json
 graphify-out
 .serena
 .impeccable
+.codex/hooks.json
+.agents/explorer_1/
+.agents/orchestrator/
