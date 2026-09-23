@@ -3,7 +3,8 @@ import Header from '@workspace/components/header';
 import { cn } from '@workspace/ui/lib/utils';
 import { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
-import { config } from '@/lib/config';
+import { connection } from 'next/server';
+import { config, getRuntimeConfigScript } from '@/lib/config';
 import '@workspace/ui/globals.css';
 import '@workspace/ui/brand.css';
 
@@ -104,32 +105,25 @@ const jsonLd = {
   ],
 };
 
-const links = [
-  {
-    title: 'Home',
-    href: '/',
-  },
-  {
-    title: 'FAQ',
-    href: '/faq',
-  },
-  {
-    title: 'Sign in',
-    href: `${config.webAppUrl}/sign-in`,
-  },
-];
-
 const action = {
   title: 'Get the Android app',
   href: 'https://play.google.com/store/apps/details?id=com.develite.senswave',
   newTab: true,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await connection();
+
+  const links = [
+    { title: 'Home', href: '/' },
+    { title: 'FAQ', href: '/faq' },
+    { title: 'Sign in', href: `${config.webAppUrl}/sign-in` },
+  ];
+
   return (
     <html
       id="senswave-landing"
@@ -139,6 +133,10 @@ export default function RootLayout({
     >
       <head>
         <script src="/theme-init.js" />
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: Only validated public runtime settings are serialized; angle brackets are escaped.
+          dangerouslySetInnerHTML={{ __html: getRuntimeConfigScript() }}
+        />
         <script
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: Static Schema.org structured data
