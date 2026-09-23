@@ -1,0 +1,140 @@
+name: Next Dev - Deploy Web 🚀
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - "apps/web/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - "tsconfig.json"
+      - ".nvmrc"
+      - ".dockerignore"
+      - ".github/workflows/deploy-web.yaml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: next-dev-web
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.11.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Run existing tests
+        run: pnpm test
+
+  build:
+    name: Build and Push Web Image
+    needs:
+      - validate
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: network=host
+
+      - name: Build and push Web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: |
+            localhost:5000/senswave-next-web:${{ github.sha }}
+
+  update-infra:
+    name: Update GitOps State
+    needs:
+      - build
+
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout infra repository
+        uses: actions/checkout@v4
+        with:
+          repository: SenswaveLabs/Next-Infra
+          ref: main
+          token: ${{ secrets.NEXT_INFRA_TOKEN }}
+          path: infra
+
+      - name: Update web image version
+        working-directory: infra
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          printf 'WEB_VERSION=%s\n' "${{ github.sha }}" \
+            > environments/next-dev/web/.env.version
+
+          echo "New desired web version:"
+          cat environments/next-dev/web/.env.version
+
+      - name: Commit and push desired state
+        working-directory: infra
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "senswave-ci"
+          git config user.email "senswave-ci@users.noreply.github.com"
+
+          git add environments/next-dev/web/.env.version
+
+          if git diff --cached --quiet; then
+            echo "Desired state already points to ${{ github.sha }}"
+            exit 0
+          fi
+
+          git commit \
+            -m "deploy(next-dev/web): ${{ github.sha }}"
+
+          for attempt in {1..5}; do
+            if git push origin main; then
+              echo "Successfully pushed to next-infra"
+              exit 0
+            fi
+            echo "Push conflict encountered; pulling with rebase and retrying (attempt $attempt)..."
+            git pull --rebase origin main
+          done
+
+          git push origin main

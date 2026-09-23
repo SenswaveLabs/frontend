@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { connection } from 'next/server';
 
 import '@workspace/ui/globals.css';
 import '@workspace/ui/brand.css';
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 import Header from '@workspace/components/header';
 import { cn } from '@workspace/ui/lib/utils';
 import { Toaster } from '@workspace/ui/sonner';
+import { getRuntimeConfigScript } from '@/lib/config';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -23,11 +25,13 @@ const fontMono = Geist_Mono({
   variable: '--font-mono',
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await connection();
+
   return (
     <html
       id="senswave-web"
@@ -37,6 +41,10 @@ export default function RootLayout({
     >
       <head>
         <script src="/theme-init.js" />
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: Only validated public runtime settings are serialized; angle brackets are escaped.
+          dangerouslySetInnerHTML={{ __html: getRuntimeConfigScript() }}
+        />
       </head>
       <body className="overflow-hidden">
         <a

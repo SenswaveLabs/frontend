@@ -6,12 +6,29 @@ const schema = z.object({
   NEXT_PUBLIC_WEB_APP_URL: z.url(),
 });
 
-const env = validateConfig(schema, {
-  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-  NEXT_PUBLIC_WEB_APP_URL: process.env.NEXT_PUBLIC_WEB_APP_URL,
-});
+type PublicConfig = z.infer<typeof schema>;
+
+declare global {
+  interface Window {
+    senswaveConfig?: PublicConfig;
+  }
+}
+
+function getPublicConfig(): PublicConfig {
+  const runtimeEnv = typeof window === 'undefined' ? process.env : window.senswaveConfig;
+  return validateConfig(schema, runtimeEnv);
+}
+
+export function getRuntimeConfigScript(): string {
+  const configJson = JSON.stringify(getPublicConfig()).replaceAll('<', '\\u003c');
+  return `window.senswaveConfig=${configJson};`;
+}
 
 export const config = {
-  apiUrl: env.NEXT_PUBLIC_API_URL,
-  webAppUrl: env.NEXT_PUBLIC_WEB_APP_URL,
+  get apiUrl() {
+    return getPublicConfig().NEXT_PUBLIC_API_URL;
+  },
+  get webAppUrl() {
+    return getPublicConfig().NEXT_PUBLIC_WEB_APP_URL;
+  },
 };
