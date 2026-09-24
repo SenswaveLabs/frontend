@@ -113,7 +113,7 @@ export function HomesTable({ items = [], isLoading, onRefresh }: HomesTableProps
                       <div className="flex items-center gap-2 truncate">
                         {(() => {
                           const IconComponent = getHomeIconComponent(home.icon);
-                          return <IconComponent className="size-4 shrink-0 text-primary" />;
+                          return <IconComponent className="size-4 shrink-0 text-foreground" />;
                         })()}
                         <span className="truncate">{home.name}</span>
                         {home.id === currentHomeId && (
