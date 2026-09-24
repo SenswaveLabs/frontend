@@ -27,6 +27,7 @@ The detailed rules live in `docs/agent-guide/`. Read the relevant document befor
 
 ## Navigation and skill triggers
 
+- When a task mentions a GitHub issue, read it with the configured GitHub MCP first. Use `gh` only if GitHub MCP is unavailable or cannot retrieve the issue.
 - For non-trivial codebase questions, use `graphify query` first when `graphify-out/graph.json` exists; then use Serena for precise symbol and reference analysis. Skip Graphify for trivial edits with a known target. Read [Code navigation](docs/agent-guide/navigation.md) for commands and exceptions.
 - Before changing a shared or public symbol, inspect its references with Serena. For literal text, routes, configuration, and CSS classes, use `rg`.
 - Before designing or changing UI, read `.agents/skills/impeccable/SKILL.md`. Use Operate mode for `apps/web` and Persuade mode for `apps/landing`.
