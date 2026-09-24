@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DeviceCard } from '@/components/dashboard/devices/device-card';
 import { LiveStatusIndicator } from '@/components/dashboard/devices/live-status-indicator';
 import { DataPagination } from '@/components/data-pagination';
+import { MissingDataSourceAlert } from '@/components/patterns/missing-data-source-alert';
 import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useLiveUpdates } from '@/components/providers/live-updates-provider';
@@ -274,16 +275,21 @@ export function DashboardClient() {
         }
       />
 
-      {/* Data Source warning alert if missing or disconnected */}
-      {currentHome && !isDataSourceConnected && (
+      {currentHome && !hasDataSource && (
+        <MissingDataSourceAlert
+          homeId={currentHome.id}
+          homeName={currentHome.name}
+          canManageHome={canManageHome}
+        />
+      )}
+
+      {currentHome && hasDataSource && !isDataSourceConnected && (
         <Alert variant="destructive">
           <AlertCircle />
-          <AlertTitle>{!hasDataSource ? 'No Data Source Configured' : 'Data Source Disconnected'}</AlertTitle>
+          <AlertTitle>Data Source Disconnected</AlertTitle>
           <AlertDescription className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>
-              {!hasDataSource
-                ? `The home "${currentHome.name}" has no connected Data Source. Device actions are disabled until a Data Source is configured.`
-                : `The Data Source "${currentHome.dataSource?.name}" is currently in state "${currentHome.dataSource?.state}". Device actions are temporarily disabled.`}
+              {`The Data Source "${currentHome.dataSource?.name}" is currently in state "${currentHome.dataSource?.state}". Device actions are temporarily disabled.`}
             </span>
             {canManageHome ? (
               <Link
