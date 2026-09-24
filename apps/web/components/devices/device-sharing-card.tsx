@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from '@workspace/ui/alert-dialog';
 import { Badge } from '@workspace/ui/badge';
-import { Button } from '@workspace/ui/button';
+import { Button, buttonVariants } from '@workspace/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@workspace/ui/dialog';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
@@ -24,13 +24,24 @@ import { Spinner } from '@workspace/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@workspace/ui/tooltip';
 import { AlertCircle, Pencil, Plus, Users, UserX } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useDeviceSharingMutations, useDeviceSharings } from '@/hooks/api/use-device-sharings';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import type { DeviceSharing, DeviceSharingType } from '@/lib/schemas/device-sharings';
 
-export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isOwner: boolean }) {
+export function DeviceSharingCard({
+  deviceId,
+  homeId,
+  isOwner,
+  canInviteHomeMembers,
+}: {
+  deviceId: string;
+  homeId: string;
+  isOwner: boolean;
+  canInviteHomeMembers: boolean;
+}) {
   const { sharings, isLoading, error, refresh } = useDeviceSharings(deviceId, isOwner);
   const { setSharing, deleteSharing, isSaving } = useDeviceSharingMutations(deviceId);
   const [isOpen, setIsOpen] = useState(false);
@@ -85,14 +96,17 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
         <CardHeader>
           <CardTitle>Device Sharing</CardTitle>
           <CardAction>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleOpenCreate}
-            >
-              <Plus data-icon="inline-start" />
-              Set Access
-            </Button>
+            {(isLoading || sharings.length > 0) && !error ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleOpenCreate}
+                disabled={isLoading}
+              >
+                <Plus data-icon="inline-start" />
+                Set Access
+              </Button>
+            ) : null}
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -147,19 +161,23 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
                 <EmptyMedia variant="icon">
                   <Users />
                 </EmptyMedia>
-                <EmptyTitle>No device overrides</EmptyTitle>
-                <EmptyDescription>Home permissions apply until an override is added.</EmptyDescription>
+                <EmptyTitle>No home members yet</EmptyTitle>
+                <EmptyDescription>
+                  {canInviteHomeMembers
+                    ? 'Invite someone to this home before setting device access.'
+                    : 'Ask the home owner to invite a member before setting device access.'}
+                </EmptyDescription>
               </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleOpenCreate}
-                >
-                  <Plus data-icon="inline-start" />
-                  Set Access
-                </Button>
-              </EmptyContent>
+              {canInviteHomeMembers ? (
+                <EmptyContent>
+                  <Link
+                    href={`/homes/${homeId}`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Manage Home Sharing
+                  </Link>
+                </EmptyContent>
+              ) : null}
             </Empty>
           ) : (
             <div className="rounded-md border">

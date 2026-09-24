@@ -118,7 +118,7 @@ export function DevicesTable({ items = [], isLoading, showHomeColumn = false, on
                       {showHomeColumn && (
                         <TableCell className="truncate">
                           <div className="flex min-w-0 items-center truncate">
-                            <HomeIconComponent className="mr-2 size-4 shrink-0" />
+                            <HomeIconComponent className="mr-2 size-4 shrink-0 text-primary" />
                             <span className="truncate font-medium">{device.home.name}</span>
                             <Link
                               href={`/homes/${device.home.id}`}
