@@ -66,7 +66,7 @@ export function DeviceDetailsClient() {
               <Skeleton className="h-8 w-48" />
             ) : (
               <>
-                <DeviceIcon className="size-8 text-primary shrink-0" />
+                <DeviceIcon className="size-8 text-foreground shrink-0" />
                 <span className="truncate">{device?.name}</span>
               </>
             )}
@@ -158,7 +158,7 @@ export function DeviceDetailsClient() {
                 <Skeleton className="h-5 w-36" />
               ) : device ? (
                 <div className="flex min-w-0 items-center">
-                  <HomeIcon className="mr-2 size-4 shrink-0 text-primary" />
+                  <HomeIcon className="mr-2 size-4 shrink-0 text-foreground" />
                   <span className="truncate font-medium">{device.home.name}</span>
                   <Link
                     href={`/homes/${device.home.id}`}

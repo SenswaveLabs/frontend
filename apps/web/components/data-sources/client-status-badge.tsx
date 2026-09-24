@@ -20,7 +20,6 @@ export function ClientStatusBadge({ status }: ClientStatusBadgeProps) {
         <StatusBadge
           tone="critical"
           label="Error"
-          indicator
         />
       );
     case ClientStatus.Connecting:
@@ -38,7 +37,6 @@ export function ClientStatusBadge({ status }: ClientStatusBadgeProps) {
         <StatusBadge
           tone="neutral"
           label="Disconnected"
-          indicator
         />
       );
   }

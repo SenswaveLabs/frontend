@@ -37,8 +37,8 @@ function StatusBadge({
           aria-hidden="true"
           className={cn(
             'rounded-full',
-            tone === 'positive' ? 'size-2 bg-positive ring-2 ring-positive/15' : 'size-1.5 bg-current',
-            pulse && 'animate-pulse',
+            tone === 'positive' ? 'size-1.5 bg-positive' : 'size-1.5 bg-current',
+            pulse && 'motion-safe:animate-pulse',
           )}
         />
       ) : null}

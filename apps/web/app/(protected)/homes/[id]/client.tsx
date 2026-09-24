@@ -59,7 +59,7 @@ export function HomeDetailsClient() {
               <Skeleton className="h-8 w-48" />
             ) : (
               <>
-                <HomeIcon className="size-8 text-primary" />
+                <HomeIcon className="size-8 text-foreground" />
                 <span className="truncate">{home?.name ?? 'Home Details'}</span>
               </>
             )}
