@@ -14,6 +14,7 @@ import {
 import { Badge } from '@workspace/ui/badge';
 import { Button, buttonVariants } from '@workspace/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@workspace/ui/dialog';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Field, FieldGroup, FieldLabel } from '@workspace/ui/field';
@@ -191,55 +192,70 @@ export function DeviceSharingCard({
                 </TableHeader>
                 <TableBody>
                   {sharings.map((sharing) => (
-                    <TableRow
-                      key={sharing.sharingId ?? sharing.friendEmail}
-                      className="h-12"
-                    >
-                      <TableCell className="font-medium">{sharing.friendEmail}</TableCell>
-                      <TableCell>
-                        <Badge variant={sharing.sharingType === 'Manage' ? 'secondary' : 'outline'}>
-                          {sharing.sharingType}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => handleOpenEdit(sharing)}
-                                >
-                                  <Pencil />
-                                  <span className="sr-only">Edit access</span>
-                                </Button>
-                              }
-                            />
-                            <TooltipContent>Edit access override</TooltipContent>
-                          </Tooltip>
-
-                          {sharing.sharingId && (
+                    <ContextMenu key={sharing.sharingId ?? sharing.friendEmail}>
+                      <ContextMenuTrigger render={<TableRow className="h-12" />}>
+                        <TableCell className="font-medium">{sharing.friendEmail}</TableCell>
+                        <TableCell>
+                          <Badge variant={sharing.sharingType === 'Manage' ? 'secondary' : 'outline'}>
+                            {sharing.sharingType}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
                             <Tooltip>
                               <TooltipTrigger
                                 render={
                                   <Button
                                     size="icon"
                                     variant="ghost"
-                                    disabled={isSaving}
-                                    onClick={() => setTargetRevoke(sharing)}
+                                    onClick={() => handleOpenEdit(sharing)}
                                   >
-                                    <UserX className="text-destructive" />
-                                    <span className="sr-only">Remove override</span>
+                                    <Pencil />
+                                    <span className="sr-only">Edit access</span>
                                   </Button>
                                 }
                               />
-                              <TooltipContent>Remove override</TooltipContent>
+                              <TooltipContent>Edit access override</TooltipContent>
                             </Tooltip>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
+
+                            {sharing.sharingId && (
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      disabled={isSaving}
+                                      onClick={() => setTargetRevoke(sharing)}
+                                    >
+                                      <UserX className="text-destructive" />
+                                      <span className="sr-only">Remove override</span>
+                                    </Button>
+                                  }
+                                />
+                                <TooltipContent>Remove override</TooltipContent>
+                              </Tooltip>
+                            )}
+                          </div>
+                        </TableCell>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem onClick={() => handleOpenEdit(sharing)}>
+                          <Pencil data-icon="inline-start" />
+                          Edit
+                        </ContextMenuItem>
+                        {sharing.sharingId && (
+                          <ContextMenuItem
+                            variant="destructive"
+                            disabled={isSaving}
+                            onClick={() => setTargetRevoke(sharing)}
+                          >
+                            <UserX data-icon="inline-start" />
+                            Remove
+                          </ContextMenuItem>
+                        )}
+                      </ContextMenuContent>
+                    </ContextMenu>
                   ))}
                 </TableBody>
               </Table>

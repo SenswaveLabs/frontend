@@ -1,5 +1,6 @@
 'use client';
 
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { IconAction } from '@workspace/ui/icon-action';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
@@ -41,13 +42,10 @@ export function RoomsTable({ items, canManage = true, isLoading = false, onEdit,
                   )}
                 </TableRow>
               ))
-            : items.map((room) => (
-                <TableRow
-                  key={room.id ?? room.name}
-                  className="h-12"
-                >
-                  <TableCell className="font-medium">{room.name}</TableCell>
-                  {canManage && (
+            : items.map((room) => {
+                const cells = (
+                  <>
+                    <TableCell className="font-medium">{room.name}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         <IconAction
@@ -65,9 +63,39 @@ export function RoomsTable({ items, canManage = true, isLoading = false, onEdit,
                         />
                       </div>
                     </TableCell>
-                  )}
-                </TableRow>
-              ))}
+                  </>
+                );
+
+                if (!canManage) {
+                  return (
+                    <TableRow
+                      key={room.id ?? room.name}
+                      className="h-12"
+                    >
+                      <TableCell className="font-medium">{room.name}</TableCell>
+                    </TableRow>
+                  );
+                }
+
+                return (
+                  <ContextMenu key={room.id ?? room.name}>
+                    <ContextMenuTrigger render={<TableRow className="h-12" />}>{cells}</ContextMenuTrigger>
+                    <ContextMenuContent>
+                      <ContextMenuItem onClick={() => onEdit(room)}>
+                        <Pencil data-icon="inline-start" />
+                        Edit
+                      </ContextMenuItem>
+                      <ContextMenuItem
+                        variant="destructive"
+                        onClick={() => onDelete(room)}
+                      >
+                        <Trash2 data-icon="inline-start" />
+                        Delete
+                      </ContextMenuItem>
+                    </ContextMenuContent>
+                  </ContextMenu>
+                );
+              })}
         </TableBody>
       </Table>
     </div>

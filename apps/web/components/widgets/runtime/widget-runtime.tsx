@@ -184,6 +184,7 @@ export function WidgetRuntime({
             <Spinner />
           ) : (
             <Switch
+              aria-label={`Toggle ${widget.name}`}
               checked={config.runtime === true}
               disabled={disabled}
               onCheckedChange={execute}

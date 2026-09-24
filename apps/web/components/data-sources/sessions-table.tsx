@@ -1,3 +1,4 @@
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { IconAction } from '@workspace/ui/icon-action';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { StatusBadge } from '@workspace/ui/status-badge';
@@ -59,37 +60,52 @@ export function SessionsTable({ sessions, isLoading, onViewLogs }: SessionsTable
               </TableRow>
             ) : (
               sessions.map((session) => (
-                <TableRow key={session.id}>
-                  <TableCell className="font-mono text-xs font-medium">{session.id}</TableCell>
-                  <TableCell>
-                    {session.isFinished ? (
-                      <StatusBadge
-                        tone="neutral"
-                        label="Finished"
+                <ContextMenu key={session.id}>
+                  <ContextMenuTrigger
+                    render={
+                      <TableRow
+                        className="cursor-pointer"
+                        onDoubleClick={() => onViewLogs(session.id)}
                       />
-                    ) : (
-                      <StatusBadge
-                        tone="positive"
-                        label="Active"
-                        indicator
+                    }
+                  >
+                    <TableCell className="font-mono text-xs font-medium">{session.id}</TableCell>
+                    <TableCell>
+                      {session.isFinished ? (
+                        <StatusBadge
+                          tone="neutral"
+                          label="Finished"
+                        />
+                      ) : (
+                        <StatusBadge
+                          tone="positive"
+                          label="Active"
+                          indicator
+                        />
+                      )}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground whitespace-nowrap">
+                      {formatDate(session.createdAt)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground whitespace-nowrap">
+                      {formatDate(session.updatedAt)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <IconAction
+                        label="View logs"
+                        icon={FileText}
+                        variant="ghost"
+                        onClick={() => onViewLogs(session.id)}
                       />
-                    )}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground whitespace-nowrap">
-                    {formatDate(session.createdAt)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground whitespace-nowrap">
-                    {formatDate(session.updatedAt)}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <IconAction
-                      label="View logs"
-                      icon={FileText}
-                      variant="ghost"
-                      onClick={() => onViewLogs(session.id)}
-                    />
-                  </TableCell>
-                </TableRow>
+                    </TableCell>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuItem onClick={() => onViewLogs(session.id)}>
+                      <FileText data-icon="inline-start" />
+                      Logs
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
               ))
             )}
           </TableBody>

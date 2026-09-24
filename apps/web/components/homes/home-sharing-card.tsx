@@ -13,6 +13,7 @@ import {
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Spinner } from '@workspace/ui/spinner';
@@ -110,35 +111,43 @@ export function HomeSharingCard({ homeId, isOwner = false, isLoading: isHomeLoad
                         </TableRow>
                       ))
                     : sharings.map((member) => (
-                        <TableRow
-                          key={member.sharingId}
-                          className="h-12"
-                        >
-                          <TableCell className="font-medium truncate">{member.friendEmail}</TableCell>
-                          <TableCell>
-                            <Badge variant={member.sharingType === 'Manage' ? 'secondary' : 'outline'}>
-                              {member.sharingType === 'Manage' ? 'Manager' : 'Display'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Tooltip>
-                              <TooltipTrigger
-                                render={
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className="text-destructive hover:text-destructive"
-                                    onClick={() => setTargetRevoke(member)}
-                                  >
-                                    <UserX />
-                                    <span className="sr-only">Revoke access</span>
-                                  </Button>
-                                }
-                              />
-                              <TooltipContent>Revoke access</TooltipContent>
-                            </Tooltip>
-                          </TableCell>
-                        </TableRow>
+                        <ContextMenu key={member.sharingId}>
+                          <ContextMenuTrigger render={<TableRow className="h-12" />}>
+                            <TableCell className="font-medium truncate">{member.friendEmail}</TableCell>
+                            <TableCell>
+                              <Badge variant={member.sharingType === 'Manage' ? 'secondary' : 'outline'}>
+                                {member.sharingType === 'Manage' ? 'Manager' : 'Display'}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      className="text-destructive hover:text-destructive"
+                                      onClick={() => setTargetRevoke(member)}
+                                    >
+                                      <UserX />
+                                      <span className="sr-only">Revoke access</span>
+                                    </Button>
+                                  }
+                                />
+                                <TooltipContent>Revoke access</TooltipContent>
+                              </Tooltip>
+                            </TableCell>
+                          </ContextMenuTrigger>
+                          <ContextMenuContent>
+                            <ContextMenuItem
+                              variant="destructive"
+                              onClick={() => setTargetRevoke(member)}
+                            >
+                              <UserX data-icon="inline-start" />
+                              Revoke
+                            </ContextMenuItem>
+                          </ContextMenuContent>
+                        </ContextMenu>
                       ))}
                 </TableBody>
               </Table>
