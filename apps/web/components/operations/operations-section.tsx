@@ -4,6 +4,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@workspace/ui/
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
@@ -127,51 +128,65 @@ export function OperationsSection({ deviceId, canManage }: OperationsSectionProp
                 </TableHeader>
                 <TableBody>
                   {items.map((operation) => (
-                    <TableRow
-                      key={operation.id}
-                      className="h-12"
-                    >
-                      <TableCell className="font-medium">{operation.name}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{operation.type}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex justify-end gap-1">
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => setOperationToView(operation)}
-                                >
-                                  <Eye />
-                                  <span className="sr-only">Details</span>
-                                </Button>
-                              }
-                            />
-                            <TooltipContent>Details</TooltipContent>
-                          </Tooltip>
-                          {canManage && (
+                    <ContextMenu key={operation.id}>
+                      <ContextMenuTrigger render={<TableRow className="h-12" />}>
+                        <TableCell className="font-medium">{operation.name}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary">{operation.type}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex justify-end gap-1">
                             <Tooltip>
                               <TooltipTrigger
                                 render={
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    onClick={() => setOperationToDelete(operation)}
+                                    onClick={() => setOperationToView(operation)}
                                   >
-                                    <Trash2 className="text-destructive" />
-                                    <span className="sr-only">Delete</span>
+                                    <Eye />
+                                    <span className="sr-only">Details</span>
                                   </Button>
                                 }
                               />
-                              <TooltipContent>Delete operation</TooltipContent>
+                              <TooltipContent>Details</TooltipContent>
                             </Tooltip>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
+                            {canManage && (
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => setOperationToDelete(operation)}
+                                    >
+                                      <Trash2 className="text-destructive" />
+                                      <span className="sr-only">Delete</span>
+                                    </Button>
+                                  }
+                                />
+                                <TooltipContent>Delete operation</TooltipContent>
+                              </Tooltip>
+                            )}
+                          </div>
+                        </TableCell>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem onClick={() => setOperationToView(operation)}>
+                          <Eye data-icon="inline-start" />
+                          Details
+                        </ContextMenuItem>
+                        {canManage && (
+                          <ContextMenuItem
+                            variant="destructive"
+                            onClick={() => setOperationToDelete(operation)}
+                          >
+                            <Trash2 data-icon="inline-start" />
+                            Delete
+                          </ContextMenuItem>
+                        )}
+                      </ContextMenuContent>
+                    </ContextMenu>
                   ))}
                 </TableBody>
               </Table>

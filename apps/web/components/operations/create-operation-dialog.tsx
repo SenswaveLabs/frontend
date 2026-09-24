@@ -28,7 +28,6 @@ export function CreateOperationDialog({ deviceId, open, onOpenChange, onSuccess 
         </DialogHeader>
         <OperationForm
           deviceId={deviceId}
-          showHeader={false}
           onPendingChange={setIsSubmitting}
           onCancel={() => onOpenChange(false)}
           onSuccess={() => {

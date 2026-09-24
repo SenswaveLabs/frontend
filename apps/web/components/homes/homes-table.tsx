@@ -247,12 +247,12 @@ export function HomesTable({ items = [], isLoading, onRefresh }: HomesTableProps
                         ) : (
                           <CheckCircle2 data-icon="inline-start" />
                         )}
-                        Set as current
+                        Set current
                       </ContextMenuItem>
                     ) : (
                       <ContextMenuItem disabled>
                         <CheckCircle2 data-icon="inline-start" />
-                        Current Home
+                        Current
                       </ContextMenuItem>
                     )}
                     <ContextMenuItem onClick={() => router.push(`/homes/${home.id}`)}>

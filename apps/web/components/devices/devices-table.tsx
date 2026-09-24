@@ -132,7 +132,12 @@ export function DevicesTable({ items = [], isLoading, showHomeColumn = false, on
                       )}
                       <TableCell className="truncate">
                         {device.room ? (
-                          <span className="truncate font-medium">{device.room.name}</span>
+                          <Badge
+                            variant="secondary"
+                            className="max-w-full truncate"
+                          >
+                            {device.room.name}
+                          </Badge>
                         ) : (
                           <Badge variant="outline">Unassigned</Badge>
                         )}
