@@ -51,6 +51,19 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
   const selectedOperation = operations?.items.find((operation) => operation.id === operationId);
   const { operation, isLoading: isLoadingOperation } = useOperation(operationId || null);
   const availableTypes = selectedOperation ? (compatibleWidgetTypes[selectedOperation.type] ?? []) : [];
+  const operationItems = (operations?.items ?? []).map((item) => ({
+    value: item.id,
+    label: `${item.name} (${item.type})`,
+  }));
+  const actionValueItems =
+    operation?.type === 'Boolean'
+      ? [
+          { value: 'true', label: 'True' },
+          { value: 'false', label: 'False' },
+        ]
+      : operation?.type === 'Options'
+        ? operation.configuration.options.map((option) => ({ value: option.name, label: option.name }))
+        : [];
 
   const errorFor = (field: string) => fieldErrors[field];
   const radioOptions =
@@ -155,9 +168,11 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
         <Field data-invalid={Boolean(errorFor('operationId'))}>
           <FieldLabel htmlFor="widget-operation">Operation</FieldLabel>
           <Select
+            items={operationItems}
             value={operationId}
             onValueChange={(nextOperationId) => {
               setOperationId(nextOperationId ?? '');
+              setValue('');
               const operation = operations?.items.find((item) => item.id === nextOperationId);
               const nextType = operation ? compatibleWidgetTypes[operation.type]?.[0] : undefined;
               if (nextType) setType(nextType);
@@ -169,12 +184,12 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {(operations?.items ?? []).map((operation) => (
+                {operationItems.map((operation) => (
                   <SelectItem
-                    key={operation.id}
-                    value={operation.id}
+                    key={operation.value}
+                    value={operation.value}
                   >
-                    {operation.name} ({operation.type})
+                    {operation.label}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -223,6 +238,7 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
             <FieldLabel htmlFor="widget-value">Action value</FieldLabel>
             {operation?.type === 'Boolean' || operation?.type === 'Options' ? (
               <Select
+                items={actionValueItems}
                 value={value}
                 onValueChange={(next) => setValue(next ?? '')}
                 disabled={isCreating}
@@ -235,21 +251,14 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {operation.type === 'Boolean' ? (
-                      <>
-                        <SelectItem value="true">True</SelectItem>
-                        <SelectItem value="false">False</SelectItem>
-                      </>
-                    ) : (
-                      operation.configuration.options.map((option) => (
-                        <SelectItem
-                          key={option.name}
-                          value={option.name}
-                        >
-                          {option.name}
-                        </SelectItem>
-                      ))
-                    )}
+                    {actionValueItems.map((item) => (
+                      <SelectItem
+                        key={item.value}
+                        value={item.value}
+                      >
+                        {item.label}
+                      </SelectItem>
+                    ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>
@@ -503,7 +512,8 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
   const pageSize = 5;
   const { widgets, totalCount, isLoading, error, refresh, canManage } = useWidgets(deviceId, page, pageSize);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [selectedWidget, setSelectedWidget] = useState<WidgetV2 | null>(null);
+  const [selectedWidgetId, setSelectedWidgetId] = useState<string | null>(null);
+  const selectedWidget = widgets.find((widget) => widget.id === selectedWidgetId) ?? null;
 
   return (
     <TooltipProvider delay={300}>
@@ -638,7 +648,7 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  onClick={() => setSelectedWidget(widget)}
+                                  onClick={() => setSelectedWidgetId(widget.id)}
                                 >
                                   <Eye />
                                   <span className="sr-only">Widget details</span>
@@ -650,7 +660,7 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
                         </TableCell>
                       </ContextMenuTrigger>
                       <ContextMenuContent>
-                        <ContextMenuItem onClick={() => setSelectedWidget(widget)}>
+                        <ContextMenuItem onClick={() => setSelectedWidgetId(widget.id)}>
                           <Eye data-icon="inline-start" />
                           Details
                         </ContextMenuItem>
@@ -697,8 +707,8 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
       <WidgetDetails
         deviceId={deviceId}
         widget={selectedWidget}
-        open={Boolean(selectedWidget)}
-        onOpenChange={(open) => !open && setSelectedWidget(null)}
+        open={Boolean(selectedWidgetId)}
+        onOpenChange={(open) => !open && setSelectedWidgetId(null)}
         onDeleted={() => void refresh()}
       />
     </TooltipProvider>
