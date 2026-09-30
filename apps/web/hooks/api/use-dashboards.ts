@@ -1,23 +1,10 @@
-import { useState } from 'react';
 import useSWR, { mutate as globalMutate } from 'swr';
-import { z } from 'zod';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/errors';
-import {
-  type CreateDashboardRequest,
-  createDashboardRequestSchema,
-  type DashboardsV2Response,
-  type DisplayDashboard,
-  dashboardCreatedResponseSchema,
-  dashboardsV2ResponseSchema,
-  type PositionedWidget,
-  setWidgetOnDashboardRequestSchema,
-  updateDashboardRequestSchema,
-} from '@/lib/schemas/dashboards';
+import { type DashboardsV2Response, type DisplayDashboard, dashboardsV2ResponseSchema } from '@/lib/schemas/dashboards';
 import { useAuthStore } from '@/stores/auth';
 
 const displayDashboardsPrefix = '/api/v2/devices/dashboards/display';
-const voidSchema = z.union([z.object({}).loose(), z.void(), z.null(), z.undefined(), z.unknown()]);
 
 export const refreshDeviceDashboards = (deviceId?: string, dashboardId?: string, discardDashboard = false) => {
   void globalMutate(
@@ -84,60 +71,4 @@ export function useDisplayedDashboard(dashboardId?: string | null, deviceId?: st
     error: dashboardError,
     refresh,
   };
-}
-
-export function useDashboardMutations(deviceId: string) {
-  const [pendingAction, setPendingAction] = useState<string | null>(null);
-  const run = async <T>(action: string, callback: () => Promise<T>) => {
-    setPendingAction(action);
-    try {
-      return await callback();
-    } finally {
-      setPendingAction(null);
-    }
-  };
-  const createDashboard = (request: CreateDashboardRequest) =>
-    run('create', async () => {
-      const result = await apiClient.post(
-        '/api/v1/devices/dashboards',
-        createDashboardRequestSchema,
-        request,
-        dashboardCreatedResponseSchema,
-      );
-      refreshDeviceDashboards(deviceId);
-      return result;
-    });
-  const updateDashboard = (dashboardId: string, request: { name: string; icon: string }) =>
-    run(`update:${dashboardId}`, async () => {
-      await apiClient.patch(
-        `/api/v1/devices/dashboards/${dashboardId}`,
-        updateDashboardRequestSchema,
-        request,
-        voidSchema,
-      );
-      refreshDeviceDashboards(deviceId);
-      void globalMutate(`/api/v1/devices/dashboards/${dashboardId}`);
-    });
-  const deleteDashboard = (dashboardId: string) =>
-    run(`delete:${dashboardId}`, async () => {
-      await apiClient.delete(`/api/v1/devices/dashboards/${dashboardId}`, voidSchema);
-      refreshDeviceDashboards(deviceId);
-      void globalMutate(`/api/v1/devices/dashboards/${dashboardId}`, undefined, false);
-    });
-  const placeWidget = (dashboardId: string, placement: PositionedWidget) =>
-    run(`place:${dashboardId}`, async () => {
-      await apiClient.put(
-        `/api/v1/devices/dashboards/${dashboardId}/widgets`,
-        setWidgetOnDashboardRequestSchema,
-        placement,
-        voidSchema,
-      );
-      refreshDeviceDashboards(deviceId);
-    });
-  const removeWidget = (dashboardId: string, widgetId: string) =>
-    run(`remove:${dashboardId}`, async () => {
-      await apiClient.delete(`/api/v1/devices/dashboards/${dashboardId}/widgets/${widgetId}`, voidSchema);
-      refreshDeviceDashboards(deviceId);
-    });
-  return { createDashboard, updateDashboard, deleteDashboard, placeWidget, removeWidget, pendingAction };
 }

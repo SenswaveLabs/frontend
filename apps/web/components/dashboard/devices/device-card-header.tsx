@@ -45,6 +45,13 @@ export function DeviceCardHeader({ device, roomName }: DeviceCardHeaderProps) {
               </Badge>
             )}
           </div>
+          <Link
+            href={`/devices/${device.id}/dashboards`}
+            aria-label={`Open dashboards for ${device.name}`}
+            className="mt-1 inline-flex min-h-11 items-center self-start text-xs font-medium underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring rounded-sm"
+          >
+            Open dashboards
+          </Link>
         </div>
       </div>
 
