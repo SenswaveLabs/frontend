@@ -44,6 +44,8 @@ const liveUpdatePayloadSchemas = {
   }),
   devicePermissionsUpdate: deviceEventSchema,
   widgetsActionUpdate: z.object({ deviceId: identifierSchema, items: z.array(identifierSchema) }),
+  deviceTileActionUpdate: z.object({ deviceId: identifierSchema }),
+  devicePresenceUpdate: z.object({ deviceId: identifierSchema }),
   dataSourcesTopologyUpdate: dataSourceEventSchema.extend({
     change: z.enum(['Created', 'Deleted']),
   }),

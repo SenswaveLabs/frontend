@@ -11,6 +11,7 @@ export type LiveUpdateEffect =
   | { type: 'refresh-subscription'; homeId: string }
   | { type: 'revoke-home-access'; homeId: string }
   | { type: 'refresh-device-metadata'; deviceId: string }
+  | { type: 'refresh-device-details'; deviceId: string }
   | { type: 'discard-device-cache'; deviceId: string }
   | { type: 'refresh-operations'; deviceId: string }
   | { type: 'refresh-operation-details'; operationId: string; discard: boolean }
@@ -119,6 +120,12 @@ export function getLiveUpdateEffects(event: LiveUpdateEvent, currentHomeId: stri
       ];
     case 'widgetsActionUpdate':
       return [{ type: 'refresh-widget-actions', deviceId: event.deviceId, widgetIds: event.items }];
+    case 'deviceTileActionUpdate':
+    case 'devicePresenceUpdate':
+      return [
+        ...(currentHomeId ? [{ type: 'refresh-devices' as const, homeId: currentHomeId }] : []),
+        { type: 'refresh-device-details', deviceId: event.deviceId },
+      ];
     case 'dataSourcesTopologyUpdate':
       return event.change === 'Deleted'
         ? [

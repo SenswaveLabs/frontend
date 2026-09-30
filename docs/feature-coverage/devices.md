@@ -1,6 +1,6 @@
 # Devices, szybkie kafelki i uprawnienia urządzenia
 
-**Stan:** web ma zarządzanie urządzeniami, szybki dashboard Home (`Default`, `Switch`, `Display`), presence, akcję tile i device sharing. Luka względem Mobile to **edycja konfiguracji tile/presence**. Dodatkowo web odrzuca dwa eventy runtime, więc wartości z innej sesji mogą pozostać nieaktualne; zob. [live-updates.md](live-updates.md).
+**Stan:** web ma zarządzanie urządzeniami, szybki dashboard Home (`Default`, `Switch`, `Display`), presence, akcję tile i device sharing. Luka względem Mobile to **edycja konfiguracji tile/presence**. Zdarzenia runtime tile i presence odświeżają dane REST; zob. [live-updates.md](live-updates.md).
 
 | Endpoint backendu | Web | Mobile | Rola |
 | --- | --- | --- | --- |
@@ -31,6 +31,5 @@
 ## Braki i kandydaci na API
 
 1. Jeśli konfiguracja szybkiego sterowania ma być dostępna na webie, rozszerzyć formularz urządzenia o tile i presence, używając istniejącego `PATCH`. Wymaga to walidacji dozwolonych Operation, stanów braku Data Source i RBAC `canManage`.
-2. Dodać odbiór `deviceTileActionUpdate` i `devicePresenceUpdate`, odświeżając REST zamiast scalać payload z cache. Backend i Mobile już wysyłają/obsługują te eventy.
-3. **Device sharing** jest przewagą weba, a nie luką. Uprawnienia `Display`, `Action`, `Manage` są nadpisaniem roli Home; akcja musi nadal być autoryzowana przez backend.
-4. Własny, konfigurowalny układ szybkich kart Home na desktopie wymaga osobnej decyzji. Jeśli ma być zapisywany, obecny model tile per Device nie dostarcza pozycji kart; potrzebny byłby nowy model/preferencje i API. Nie jest to wymaganie parytetu Mobile.
+2. **Device sharing** jest przewagą weba, a nie luką. Uprawnienia `Display`, `Action`, `Manage` są nadpisaniem roli Home; akcja musi nadal być autoryzowana przez backend.
+3. Własny, konfigurowalny układ szybkich kart Home na desktopie wymaga osobnej decyzji. Jeśli ma być zapisywany, obecny model tile per Device nie dostarcza pozycji kart; potrzebny byłby nowy model/preferencje i API. Nie jest to wymaganie parytetu Mobile.

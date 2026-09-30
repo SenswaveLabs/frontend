@@ -432,6 +432,9 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
                   key === `/api/v2/devices/${effect.deviceId}`),
             );
             break;
+          case 'refresh-device-details':
+            void globalMutate(`/api/v2/devices/${effect.deviceId}`);
+            break;
           case 'discard-device-cache':
             void globalMutate(`/api/v2/devices/${effect.deviceId}`, undefined, { revalidate: false });
             break;
