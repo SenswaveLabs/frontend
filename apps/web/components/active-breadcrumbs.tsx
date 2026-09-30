@@ -12,6 +12,7 @@ import { Skeleton } from '@workspace/ui/skeleton';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import React from 'react';
+import { useDashboards } from '@/hooks/api/use-dashboards';
 import { useDataSource } from '@/hooks/api/use-data-sources';
 import { useDevice } from '@/hooks/api/use-devices';
 import { useHome } from '@/hooks/api/use-homes';
@@ -21,6 +22,7 @@ const pathMap = {
   homes: 'Homes',
   'data-sources': 'Data Sources',
   settings: 'Settings',
+  dashboards: 'Dashboards',
 } as const;
 
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,7 +35,7 @@ function DataSourceTitle({ id }: { id: string }) {
   }
 
   if (error || !dataSource?.name) {
-    return <>{id}</>;
+    return <>Data Source</>;
   }
 
   return <>{dataSource.name}</>;
@@ -47,7 +49,7 @@ function HomeTitle({ id }: { id: string }) {
   }
 
   if (error || !home?.name) {
-    return <>{id}</>;
+    return <>Home</>;
   }
 
   return <>{home.name}</>;
@@ -61,13 +63,27 @@ function DeviceTitle({ id }: { id: string }) {
   }
 
   if (error || !device?.name) {
-    return <>{id}</>;
+    return <>Device</>;
   }
 
   return <>{device.name}</>;
 }
 
-function BreadcrumbSegmentTitle({ segment, parentSegment }: { segment: string; parentSegment?: string }) {
+function DashboardTitle({ id, deviceId }: { id: string; deviceId: string }) {
+  const { dashboards, isLoading } = useDashboards(deviceId);
+  if (isLoading) return <Skeleton className="h-4 w-24 inline-block align-middle" />;
+  return <>{dashboards.find((dashboard) => dashboard.id === id)?.name ?? 'Dashboard'}</>;
+}
+
+function BreadcrumbSegmentTitle({
+  segment,
+  parentSegment,
+  deviceId,
+}: {
+  segment: string;
+  parentSegment?: string;
+  deviceId?: string;
+}) {
   const isUuid = uuidRegex.test(segment);
 
   if (isUuid && parentSegment) {
@@ -78,6 +94,15 @@ function BreadcrumbSegmentTitle({ segment, parentSegment }: { segment: string; p
         return <DeviceTitle id={segment} />;
       case 'homes':
         return <HomeTitle id={segment} />;
+      case 'dashboards':
+        return deviceId ? (
+          <DashboardTitle
+            id={segment}
+            deviceId={deviceId}
+          />
+        ) : (
+          <>Dashboard</>
+        );
       default:
         return <>{segment}</>;
     }
@@ -91,6 +116,22 @@ export function ActiveBreadcrumbs() {
   const pathname = usePathname();
 
   const segments = pathname.split('/').filter(Boolean);
+  const isDeviceDashboard = segments[0] === 'devices' && segments[2] === 'dashboards';
+  const crumbs = segments
+    .map((segment, index) => ({
+      href:
+        isDeviceDashboard && index === 1
+          ? `/devices/${segment}/dashboards`
+          : `/${segments.slice(0, index + 1).join('/')}`,
+      title: (
+        <BreadcrumbSegmentTitle
+          segment={segment}
+          parentSegment={segments[index - 1]}
+          deviceId={isDeviceDashboard ? segments[1] : undefined}
+        />
+      ),
+    }))
+    .filter((_, index) => !isDeviceDashboard || (index !== 0 && index !== 2));
 
   if (segments.length === 0) {
     return (
@@ -107,39 +148,28 @@ export function ActiveBreadcrumbs() {
   return (
     <Breadcrumb>
       <BreadcrumbList>
-        <BreadcrumbItem>
+        <BreadcrumbItem className={isDeviceDashboard ? 'hidden sm:inline-flex' : undefined}>
           <BreadcrumbLink
             className="text-xs"
             render={<Link href="/" />}
           >
-            Home
+            Dashboard
           </BreadcrumbLink>
         </BreadcrumbItem>
-        {segments.map((segment, index) => {
-          const isLast = index === segments.length - 1;
-          const href = `/${segments.slice(0, index + 1).join('/')}`;
-          const parentSegment = index > 0 ? segments[index - 1] : undefined;
-
+        {crumbs.map(({ href, title }, index) => {
+          const isLast = index === crumbs.length - 1;
           return (
             <React.Fragment key={href}>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
+              <BreadcrumbSeparator className={isDeviceDashboard && index === 0 ? 'hidden sm:block' : undefined} />
+              <BreadcrumbItem className="min-w-0">
                 {isLast ? (
-                  <BreadcrumbPage className="text-xs">
-                    <BreadcrumbSegmentTitle
-                      segment={segment}
-                      parentSegment={parentSegment}
-                    />
-                  </BreadcrumbPage>
+                  <BreadcrumbPage className="text-xs break-words">{title}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink
                     className="text-xs"
                     render={<Link href={href} />}
                   >
-                    <BreadcrumbSegmentTitle
-                      segment={segment}
-                      parentSegment={parentSegment}
-                    />
+                    {title}
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>

@@ -22,6 +22,7 @@
 
 - Web zachowuje podgląd dashboardów i sterowanie widgetami zgodnie z `canAct`, ich stanem enabled i dostępnością połączenia z Data Source. Nie zapisuje układu ani konfiguracji dashboardu, niezależnie od `canManage`.
 - Renderowanie bazuje na `calculatedWidgets`, nie na geometrii Mobile. Puste widoki wskazują konfigurację w aplikacji mobilnej. Odczyt nadal waliduje istniejący kontrakt v2, łącznie z zapisanymi pozycjami.
+- Wejście do dashboardów jest dostępne bezpośrednio z kart urządzeń Home/Room, także dla użytkowników Display. Devices zachowuje dodatkowy odnośnik. Breadcrumbs pokazują nazwę urządzenia i dashboardu zamiast surowego ID. Lista korzysta ze wspólnego `DataTableFrame` i stanów tabel.
 - Dashboard Device jest odrębny od szybkiego przeglądu Home/Room; zmiana nie usuwa webowego Home ani kart urządzeń.
 - Zdarzenia SignalR nadal unieważniają cache dashboardów; źródłem wartości pozostaje REST. Zob. [live-updates.md](live-updates.md).
 - Paginacja: web żąda 100 dashboardów, a domyślny limit backendowy to 4 na Device. Zmiana limitów wymaga ponownego audytu.

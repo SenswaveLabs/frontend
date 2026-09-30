@@ -1,10 +1,10 @@
 'use client';
 
-import { Alert, AlertDescription, AlertTitle } from '@workspace/ui/alert';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@workspace/ui/alert';
 import { Button } from '@workspace/ui/button';
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@workspace/ui/empty';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Skeleton } from '@workspace/ui/skeleton';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, LayoutDashboard } from 'lucide-react';
 import { WidgetRuntime } from '@/components/widgets/runtime/widget-runtime';
 import type { DisplayDashboard } from '@/lib/schemas/dashboards';
 
@@ -30,8 +30,8 @@ export function DeviceDashboard({
       <Alert variant="destructive">
         <AlertCircle />
         <AlertTitle>Could not load dashboard</AlertTitle>
-        <AlertDescription>
-          {error.message}
+        <AlertDescription>{error.message}</AlertDescription>
+        <AlertAction>
           <Button
             variant="outline"
             size="sm"
@@ -39,7 +39,7 @@ export function DeviceDashboard({
           >
             Retry
           </Button>
-        </AlertDescription>
+        </AlertAction>
       </Alert>
     );
   if (isLoading || !dashboard)
@@ -64,8 +64,11 @@ export function DeviceDashboard({
   const { calculatedWidgets } = dashboard.configuration;
   if (calculatedWidgets.length === 0)
     return (
-      <Empty className="border border-dashed py-12">
+      <Empty className="py-14 border border-dashed rounded-xl bg-card">
         <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <LayoutDashboard aria-hidden="true" />
+          </EmptyMedia>
           <EmptyTitle>This dashboard is empty</EmptyTitle>
           <EmptyDescription>Add widgets to this dashboard in the Senswave mobile app.</EmptyDescription>
         </EmptyHeader>
