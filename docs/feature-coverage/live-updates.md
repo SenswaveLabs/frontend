@@ -52,3 +52,7 @@ To protokół SignalR, **nie endpointy HTTP**. Dane po zdarzeniu należy pobiera
 2. Obecny kontrakt nie zapewnia odtworzenia pominiętych zdarzeń po przerwie połączenia. Web po `Initialized` odświeża widok bieżącego Home/Devices, a po wznowieniu karty Data Sources. Jeśli potrzebna jest gwarantowana synchronizacja wszystkich otwartych widoków po długiej przerwie, trzeba doprecyzować strategię ponownego pobrania danych lub mechanizm odtwarzania po stronie backendu. To osobne wymaganie, nie brakujące podstawowe API Mobile → Web.
 
 **Plany backendowe:** [Devices Live Updates dla frontendu](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/devices-live-updates-frontend.md), [Homes Live Updates](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/homes-live-updates.md), [Data Sources Live Updates](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/data-sources-live-updates.md). Plany uzupełniają opis implementacji; o aktualnym stanie decyduje kod podlinkowany wyżej.
+
+## Zakres webu po refaktorze #27
+
+Wycofanie edycji mobilnego gridu i dashboardów nie zmienia subskrypcji SignalR ani odświeżania tile/presence z #20. Home/Room i podgląd wartości/akcji widgetów pozostają aktualizowane przez REST po zdarzeniach. Web nie zapisuje pozycji podczas renderowania dashboardu.

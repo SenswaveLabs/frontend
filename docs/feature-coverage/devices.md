@@ -1,6 +1,6 @@
 # Devices, szybkie kafelki i uprawnienia urządzenia
 
-**Stan:** web ma zarządzanie urządzeniami, szybki dashboard Home (`Default`, `Switch`, `Display`), presence, akcję tile i device sharing. Luka względem Mobile to **edycja konfiguracji tile/presence**. Zdarzenia runtime tile i presence odświeżają dane REST; zob. [live-updates.md](live-updates.md).
+**Stan:** web ma zarządzanie urządzeniami, szybki dashboard Home (`Default`, `Switch`, `Display`), presence, akcję tile i device sharing. **Konfiguracja tile/presence należy do Mobile**; web wykorzystuje ją do odczytu wartości, statusu i szybkich akcji, bez formularzy konfiguracji. Zdarzenia runtime tile i presence odświeżają dane REST; zob. [live-updates.md](live-updates.md).
 
 | Endpoint backendu | Web | Mobile | Rola |
 | --- | --- | --- | --- |
@@ -26,10 +26,10 @@
 
 - Mobile edytuje `type`, `operationId`, `displayableOperationId`, `configuration.unit`, `presenceType` i `presenceOperationId` **dla urządzenia** przez istniejący `PATCH /devices/{id}`. Web je odczytuje i renderuje, ale nie zapisuje.
 - Mobilny Home używa [stałego `FlatList` z dwiema kolumnami](https://github.com/SenswaveLabs/Mobile/blob/main/src/components/device/DeviceList.tsx). Nie znaleziono zapisywanego układu kafelków Home ani endpointu per użytkownik/per ekran. Nie należy opisywać takiej konfiguracji jako istniejącego feature'u Mobile.
-- Grid z pozycjami widgetów to osobny [dashboard pojedynczego urządzenia](dashboards.md), już pokryty na webie.
+- Grid z pozycjami widgetów to osobny [dashboard pojedynczego urządzenia](dashboards.md), konfigurowany w Mobile i odczytywany na webie bez odtwarzania mobilnej geometrii.
 
 ## Braki i kandydaci na API
 
-1. Jeśli konfiguracja szybkiego sterowania ma być dostępna na webie, rozszerzyć formularz urządzenia o tile i presence, używając istniejącego `PATCH`. Wymaga to walidacji dozwolonych Operation, stanów braku Data Source i RBAC `canManage`.
+1. Web nie edytuje konfiguracji tile/presence (zakres produktu #27). Presence oznacza dostępność urządzenia: `true` = Online, `false` = Offline, brak wartości = Unknown; `lastSeenAtUtc` pokazujemy tylko, gdy dostarczy je API. Switch nadal wymaga uprawnienia `canAct`, podłączonego Data Source i presence Online. Sama konfiguracja wyglądu kafelka nie zastępuje tej informacji operacyjnej.
 2. **Device sharing** jest przewagą weba, a nie luką. Uprawnienia `Display`, `Action`, `Manage` są nadpisaniem roli Home; akcja musi nadal być autoryzowana przez backend.
 3. Własny, konfigurowalny układ szybkich kart Home na desktopie wymaga osobnej decyzji. Jeśli ma być zapisywany, obecny model tile per Device nie dostarcza pozycji kart; potrzebny byłby nowy model/preferencje i API. Nie jest to wymaganie parytetu Mobile.

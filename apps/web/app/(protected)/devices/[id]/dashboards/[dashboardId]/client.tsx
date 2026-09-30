@@ -2,20 +2,17 @@
 
 import { Alert, AlertDescription, AlertTitle } from '@workspace/ui/alert';
 import { buttonVariants } from '@workspace/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@workspace/ui/tabs';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { LiveStatusIndicator } from '@/components/dashboard/devices/live-status-indicator';
-import { GridDashboard } from '@/components/dashboards/grid-dashboard';
-import { GridEditor } from '@/components/dashboards/grid-editor';
+import { DeviceDashboard } from '@/components/dashboards/device-dashboard';
 import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useLiveUpdates } from '@/components/providers/live-updates-provider';
 import { useDashboards, useDisplayedDashboard } from '@/hooks/api/use-dashboards';
 import { useDevice } from '@/hooks/api/use-devices';
-import { useWidgets } from '@/hooks/api/use-widgets';
 
 export function DashboardDetailsClient() {
   const params = useParams();
@@ -23,7 +20,6 @@ export function DashboardDetailsClient() {
   const dashboardId = (params?.dashboardId as string) ?? '';
   const { device, error: deviceError } = useDevice(deviceId);
   const { dashboard, isLoading, error, refresh } = useDisplayedDashboard(dashboardId, deviceId);
-  const { groups } = useWidgets(deviceId);
   const { currentHome, currentHomeId, selectCurrentHome, switchingHomeId } = useCurrentHome();
   const { initializedHomeId, status } = useLiveUpdates();
 
@@ -71,39 +67,15 @@ export function DashboardDetailsClient() {
           </Link>
         }
       />
-      <Tabs defaultValue="view">
-        <TabsList>
-          <TabsTrigger value="view">Dashboard</TabsTrigger>
-          {device?.canManage && <TabsTrigger value="manage">Manage grid</TabsTrigger>}
-        </TabsList>
-        <TabsContent
-          value="view"
-          className="mt-4"
-        >
-          <GridDashboard
-            dashboard={dashboard}
-            deviceId={deviceId}
-            canAct={canAct}
-            dataSourceAvailable={dataSourceAvailable}
-            isLoading={isLoading}
-            error={error}
-          />
-        </TabsContent>
-        {device?.canManage && dashboard && (
-          <TabsContent
-            value="manage"
-            className="mt-4"
-          >
-            <GridEditor
-              dashboardId={dashboardId}
-              deviceId={deviceId}
-              dashboard={dashboard}
-              groups={groups}
-              onChanged={() => void refresh()}
-            />
-          </TabsContent>
-        )}
-      </Tabs>
+      <DeviceDashboard
+        dashboard={dashboard}
+        deviceId={deviceId}
+        canAct={canAct}
+        dataSourceAvailable={dataSourceAvailable}
+        isLoading={isLoading}
+        error={error}
+        onRetry={() => void refresh()}
+      />
     </div>
   );
 }
