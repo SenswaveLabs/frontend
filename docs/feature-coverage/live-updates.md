@@ -1,6 +1,6 @@
 # Live Updates (SignalR)
 
-**Stan:** web łączy się z hubem, subskrybuje aktualny Home i odświeża dane REST po większości zdarzeń Homes, Data Sources i Devices. Odrzuca jednak `deviceTileActionUpdate` oraz `devicePresenceUpdate`, mimo że backend je wysyła, a Mobile obsługuje. Wartości szybkich kafelków i presence mogą więc pozostać nieaktualne do następnego odświeżenia listy.
+**Stan:** web łączy się z hubem, subskrybuje aktualny Home i odświeża dane REST po zdarzeniach Homes, Data Sources i Devices. Obsługuje również `deviceTileActionUpdate` oraz `devicePresenceUpdate`: waliduje `deviceId`, odświeża listy urządzeń aktywnego Home i szczegóły wskazanego Device. Te zdarzenia runtime nie wymagają `eventId` ani `occurredAtUtc`.
 
 ## Kontrakt połączenia
 
@@ -41,15 +41,14 @@ To protokół SignalR, **nie endpointy HTTP**. Dane po zdarzeniu należy pobiera
 | `deviceDashboardsConfigurationUpdate` | tak | — | Dashboards i Widgets |
 | `devicePermissionsUpdate` | tak | — | Device, sharing, Operations, Widgets i Dashboards |
 | `widgetsActionUpdate` | tak | tak | Web odświeża Dashboards; Mobile odświeża szczegóły Device |
-| `deviceTileActionUpdate` | **nie** | tak | Backend podaje `deviceId`; web parser odrzuca nazwę zdarzenia |
-| `devicePresenceUpdate` | **nie** | tak | Backend podaje `deviceId`; web parser odrzuca nazwę zdarzenia |
+| `deviceTileActionUpdate` | tak | tak | Listy Devices aktywnego Home i szczegóły Device; payload zawiera tylko `deviceId` |
+| `devicePresenceUpdate` | tak | tak | Listy Devices aktywnego Home i szczegóły Device; payload zawiera tylko `deviceId` |
 
 `—` w kolumnie Mobile znaczy brak jawnej obsługi tego `updateType` w mobilnym providerze, a nie brak samej funkcji lub endpointu REST. Szczegółowe endpointy REST, które web odświeża, są w [Homes](homes.md), [Data Sources](data-sources.md), [Devices](devices.md), [Operations](operations.md), [Widgets](widgets.md) i [Dashboards](dashboards.md).
 
 ## Braki i kandydaci na API
 
-1. Rozszerzyć webowy parser o `deviceTileActionUpdate` i `devicePresenceUpdate` z `deviceId`. Po zdarzeniu odświeżyć listę `GET /api/v2/devices/display` dla aktywnego Home i ewentualnie `GET /api/v2/devices/{deviceId}`. To zmiana webowa; backend emituje oba zdarzenia i nie wymaga nowego API.
-2. `homeSharingInvitationsUpdate` unieważnia w webie klucze `/api/v1/homes/invitations`, ale w audytowanym backendzie nie znaleziono takiego endpointu ani webowego widoku listy zaproszeń. Jeśli lista jest wymaganiem produktu, ustalić model zaproszeń i dodać odczyt REST; samo zdarzenie nie dostarcza treści zaproszenia.
-3. Obecny kontrakt nie zapewnia odtworzenia pominiętych zdarzeń po przerwie połączenia. Web po `Initialized` odświeża widok bieżącego Home/Devices, a po wznowieniu karty Data Sources. Jeśli potrzebna jest gwarantowana synchronizacja wszystkich otwartych widoków po długiej przerwie, trzeba doprecyzować strategię ponownego pobrania danych lub mechanizm odtwarzania po stronie backendu. To osobne wymaganie, nie brakujące podstawowe API Mobile → Web.
+1. `homeSharingInvitationsUpdate` unieważnia w webie klucze `/api/v1/homes/invitations`, ale w audytowanym backendzie nie znaleziono takiego endpointu ani webowego widoku listy zaproszeń. Jeśli lista jest wymaganiem produktu, ustalić model zaproszeń i dodać odczyt REST; samo zdarzenie nie dostarcza treści zaproszenia.
+2. Obecny kontrakt nie zapewnia odtworzenia pominiętych zdarzeń po przerwie połączenia. Web po `Initialized` odświeża widok bieżącego Home/Devices, a po wznowieniu karty Data Sources. Jeśli potrzebna jest gwarantowana synchronizacja wszystkich otwartych widoków po długiej przerwie, trzeba doprecyzować strategię ponownego pobrania danych lub mechanizm odtwarzania po stronie backendu. To osobne wymaganie, nie brakujące podstawowe API Mobile → Web.
 
 **Plany backendowe:** [Devices Live Updates dla frontendu](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/devices-live-updates-frontend.md), [Homes Live Updates](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/homes-live-updates.md), [Data Sources Live Updates](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/data-sources-live-updates.md). Plany uzupełniają opis implementacji; o aktualnym stanie decyduje kod podlinkowany wyżej.

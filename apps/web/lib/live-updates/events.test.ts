@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { getLiveUpdateEffects, shouldRefreshCurrentHomeForDataSource } from '@/lib/live-updates/event-effects';
-import { isDeletedDataSourceEventFor, liveUpdateTypes, parseLiveUpdateEvent } from '@/lib/live-updates/events';
+import {
+  isDeletedDataSourceEventFor,
+  isVersionedLiveUpdateEvent,
+  liveUpdateTypes,
+  parseLiveUpdateEvent,
+} from '@/lib/live-updates/events';
 
 const ids = {
   home: '11111111-1111-4111-8111-111111111111',
@@ -52,6 +57,8 @@ const payloads = {
   },
   devicePermissionsUpdate: { eventId: ids.event, deviceId: ids.device, occurredAtUtc },
   widgetsActionUpdate: { deviceId: ids.device, items: [ids.widget] },
+  deviceTileActionUpdate: { deviceId: ids.device },
+  devicePresenceUpdate: { deviceId: ids.device },
   dataSourcesTopologyUpdate: {
     eventId: ids.event,
     dataSourceId: ids.dataSource,
@@ -118,6 +125,26 @@ describe('live update event contract', () => {
       expect(parseLiveUpdateEvent(updateType, payloads[updateType])).toMatchObject({ updateType });
     }
   });
+
+  it.each(['deviceTileActionUpdate', 'devicePresenceUpdate'] as const)(
+    'refreshes the active home and device details after %s without event metadata',
+    (updateType) => {
+      const event = parseLiveUpdateEvent(updateType, payloads[updateType]);
+      expect(event).toEqual({ updateType, deviceId: ids.device });
+      if (!event) throw new Error('Runtime payload must parse successfully.');
+
+      expect(isVersionedLiveUpdateEvent(event)).toBe(false);
+      expect(getLiveUpdateEffects(event, ids.home)).toEqual([
+        { type: 'refresh-devices', homeId: ids.home },
+        { type: 'refresh-device-details', deviceId: ids.device },
+      ]);
+      expect(getLiveUpdateEffects(event, null)).toEqual([{ type: 'refresh-device-details', deviceId: ids.device }]);
+
+      for (const payload of [null, {}, { deviceId: null }, { deviceId: 42 }, { deviceId: 'not-a-guid' }]) {
+        expect(parseLiveUpdateEvent(updateType, payload)).toBeNull();
+      }
+    },
+  );
 
   it('rejects misspelled event names and malformed payloads', () => {
     expect(parseLiveUpdateEvent('deviceTopologyUpdate', payloads.devicesTopologyUpdate)).toBeNull();

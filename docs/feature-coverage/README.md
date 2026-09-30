@@ -9,12 +9,12 @@ Stan analizy: **2026-09-24**. Zakres: `apps/web` w Next-Frontend, aktualny kod N
 | Legal | [legal.md](legal.md) | Stały dostęp do dokumentów po zaakceptowaniu |
 | Homes, Rooms, sharing | [homes.md](homes.md) | Zmiana Data Source w formularzu Home nie działa; opcjonalny widok zaproszeń |
 | Data Sources | [data-sources.md](data-sources.md) | Brak istotnej luki względem Mobile |
-| Devices, tile, presence, device sharing | [devices.md](devices.md) | Edycja tile i presence; runtime invalidation |
+| Devices, tile, presence, device sharing | [devices.md](devices.md) | Edycja tile i presence |
 | Operations | [operations.md](operations.md) | Brak istotnej luki względem Mobile |
 | Widgets | [widgets.md](widgets.md) | Uzupełnienie ergonomii edycji; pełna lista w grid editorze |
 | Dashboards | [dashboards.md](dashboards.md) | Wygodniejsza edycja gridu |
 | Automations | [automations.md](automations.md) | Cały moduł webowy |
-| Live Updates | [live-updates.md](live-updates.md) | Odrzucane eventy tile i presence |
+| Live Updates | [live-updates.md](live-updates.md) | Brak istotnej luki względem Mobile; synchronizacja po dłuższej przerwie wymaga osobnej decyzji |
 
 ## Jak czytać tabele
 
