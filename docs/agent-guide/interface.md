@@ -15,6 +15,15 @@ The two applications serve different user goals. Choose the interaction and visu
 * Keep frequent actions easy to find and avoid burying them in decorative presentation.
 * Avoid excessive cards, gradients, giant headings, ornamental UI, and layouts that reduce usable information density.
 
+### Product consistency and copy
+
+* Inspect the closest existing view before editing. Match its table frame, density, column alignment, row actions, loading and empty states; reuse `DataTableFrame` and shared primitives.
+* Do not add explanatory subtitles to every card, paragraphs under statuses, permission tutorials, repeated descriptions or implementation details. Labels, values and actions are usually sufficient.
+* Keep empty and error copy short. Include a next action only when it helps recovery; preserve accessible names and essential validation guidance.
+* One resource list per flow. Diagnostics shows status, observations and read-only inspection; create/edit/delete belongs in the established configuration view. Link to it instead of duplicating its table or forms.
+* Use resource names and consistent capitalization in breadcrumbs. Missing or inaccessible names use a neutral resource label, never a UUID. Navigation should reflect the user's task, not expose technical URL segments.
+* Home/Room is the entry point for everyday device controls. Management views may keep secondary links.
+
 ### `apps/landing` — Marketing / Persuade UI
 
 `apps/landing` is the marketing website. Optimize it for communication, hierarchy, trust, and conversion.

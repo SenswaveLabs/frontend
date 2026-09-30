@@ -429,14 +429,17 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
                 typeof key === 'string' &&
                 (key.startsWith('/api/v1/devices?') ||
                   key.startsWith('/api/v2/devices/display?') ||
-                  key === `/api/v2/devices/${effect.deviceId}`),
+                  key === `/api/v2/devices/${effect.deviceId}` ||
+                  key === `/api/v1/devices/${effect.deviceId}/display`),
             );
             break;
           case 'refresh-device-details':
             void globalMutate(`/api/v2/devices/${effect.deviceId}`);
+            void globalMutate(`/api/v1/devices/${effect.deviceId}/display`);
             break;
           case 'discard-device-cache':
             void globalMutate(`/api/v2/devices/${effect.deviceId}`, undefined, { revalidate: false });
+            void globalMutate(`/api/v1/devices/${effect.deviceId}/display`, undefined, { revalidate: false });
             break;
           case 'refresh-operations':
             refreshDeviceOperations(effect.deviceId);

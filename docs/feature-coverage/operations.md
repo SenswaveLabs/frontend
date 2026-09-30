@@ -18,3 +18,7 @@
 - **Parytet:** brak istotnej luki webowej. Obecny web stosuje v1, bo dla Operations nie ma v2.
 - **Edycja bez usuwania:** jeżeli użytkownik ma móc zmienić topic/typ/konfigurację istniejącej Operation bez utraty powiązań, potrzebny będzie nowy endpoint, model zgodności i reguły migracji Widgets oraz Automation. Backendowy plan oznacza to jako decyzję produktową P2; Mobile także nie ma pełnego update.
 - **Integralność:** backendowy plan korekt opisuje wyścigi limitów i kompensację subskrypcji Data Source. To ryzyko backendowe, a nie brak formularza webowego. Status trzeba potwierdzić testami przed uznaniem przepływu za bezpieczny end-to-end.
+
+## Prezentacja webowa po #27
+
+Jedyna lista Operations pozostaje w Overview urządzenia, z tworzeniem/usuwaniem za `canManage`. Pokazuje również MQTT topic i mapping JSON/plain. Szczegóły pochodzą z istniejącego GET dla pięciu widocznych wierszy i są współdzielone przez SWR z dialogiem szczegółów. Diagnostics pokazuje statusy i odnośnik do tej konfiguracji; nie powiela listy ani formularzy.

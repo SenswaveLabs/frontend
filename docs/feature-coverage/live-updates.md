@@ -56,3 +56,5 @@ To protokół SignalR, **nie endpointy HTTP**. Dane po zdarzeniu należy pobiera
 ## Zakres webu po refaktorze #27
 
 Wycofanie edycji mobilnego gridu i dashboardów nie zmienia subskrypcji SignalR ani odświeżania tile/presence z #20. Home/Room i podgląd wartości/akcji widgetów pozostają aktualizowane przez REST po zdarzeniach. Web nie zapisuje pozycji podczas renderowania dashboardu.
+
+Diagnostics odczytuje presence z `/api/v1/devices/{deviceId}/display`. Ten klucz jest odświeżany wraz z v2 details po zdarzeniach urządzenia, a po utracie dostępu/usunięciu cache obu odczytów jest odrzucany. MQTT state korzysta z istniejącego odświeżania Data Sources.
