@@ -35,6 +35,13 @@ The detailed rules live in `docs/agent-guide/`. Read the relevant document befor
 - Before using, modifying, or adding shadcn/ui components, read `.agents/skills/shadcn/SKILL.md`.
 - After a user-facing UI change, review affected files with `.agents/skills/web-design-guidelines/SKILL.md`. For applicable Next.js runtime checks, use `.agents/skills/next-dev-loop/SKILL.md` when its prerequisites are available.
 
+## Product UI rules
+
+- Reuse the closest existing screen and shared table, empty, loading, error and action patterns before creating a new presentation.
+- Keep product copy brief: labels and values first. Add help only for a non-obvious decision or a specific recovery action; do not explain obvious sections or narrate implementation.
+- Keep each resource list in one place. Diagnostics is read-only; configuration and mutations stay in their established management view.
+- Breadcrumbs use readable names and capitalized labels, never raw resource IDs. Frequent controls must be reachable from Home/Room without passing through management screens.
+
 ## Finish the work
 
 Use the narrowest relevant validation first. For non-trivial code changes, run `pnpm typecheck` and `pnpm lint`; run `pnpm build` when production compilation, routing, environment configuration, package exports, shared packages, or multiple applications may be affected. Verify user-facing flows in a browser. After source-code changes, run `graphify update .`. Report any remaining failures or unverified behavior. See [Validation](docs/agent-guide/validation.md) for the full criteria.

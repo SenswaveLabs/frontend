@@ -20,14 +20,14 @@ export function DashboardDetailsClient() {
   const dashboardId = (params?.dashboardId as string) ?? '';
   const { device, error: deviceError } = useDevice(deviceId);
   const { dashboard, isLoading, error, refresh } = useDisplayedDashboard(dashboardId, deviceId);
-  const { currentHome, currentHomeId, selectCurrentHome, switchingHomeId } = useCurrentHome();
+  const { currentHome, currentHomeId, selectCurrentHome } = useCurrentHome();
   const { initializedHomeId, status } = useLiveUpdates();
 
   useEffect(() => {
     const targetHomeId = device?.home.id;
-    if (!targetHomeId || targetHomeId === currentHomeId || switchingHomeId === targetHomeId) return;
+    if (!targetHomeId || targetHomeId === currentHomeId) return;
     void selectCurrentHome(targetHomeId).catch(() => undefined);
-  }, [currentHomeId, device?.home.id, selectCurrentHome, switchingHomeId]);
+  }, [currentHomeId, device?.home.id, selectCurrentHome]);
 
   const isCorrectHomeInitialized = Boolean(
     device?.home.id &&

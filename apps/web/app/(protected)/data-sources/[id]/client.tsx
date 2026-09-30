@@ -266,9 +266,18 @@ export function DataSourceDetailsClient() {
         </Card>
       </div>
 
-      <SubscriptionsCard brokerId={id} />
+      <section
+        id="subscriptions"
+        aria-label="Subscriptions"
+        className="scroll-mt-6"
+      >
+        <SubscriptionsCard brokerId={id} />
+      </section>
 
-      <Card>
+      <Card
+        id="sessions"
+        className="scroll-mt-6"
+      >
         <CardHeader>
           <CardTitle>Sessions History</CardTitle>
         </CardHeader>

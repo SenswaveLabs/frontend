@@ -18,11 +18,7 @@ export function DeviceDashboardsClient() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Dashboards"
-        description={
-          device
-            ? `Values and controls for ${device.name}. Configure dashboards in the Senswave mobile app.`
-            : 'Device values and controls.'
-        }
+        description={device?.name}
         actions={
           <Link
             href="/"
@@ -37,9 +33,7 @@ export function DeviceDashboardsClient() {
         <Alert variant="destructive">
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Could not load device</AlertTitle>
-          <AlertDescription>
-            The device is unavailable or you no longer have access. Try again or return to your Home dashboard.
-          </AlertDescription>
+          <AlertDescription>The device is unavailable or you no longer have access.</AlertDescription>
           <AlertAction>
             <Button
               size="sm"
