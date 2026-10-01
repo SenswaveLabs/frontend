@@ -36,11 +36,11 @@ To protokół SignalR, **nie endpointy HTTP**. Dane po zdarzeniu należy pobiera
 | `dataSourceStateUpdate` | tak | tak | Web odświeża klienta Data Source i bieżący Home; Mobile aktualizuje stan w Home |
 | `devicesTopologyUpdate` | tak | — | Lista Devices, Home i subskrypcja hubu po zmianie topologii |
 | `deviceMetadataUpdate` | tak | — | Listy i szczegóły Device |
-| `deviceOperationsConfigurationUpdate` | tak | — | Operations, Device, Widgets i Dashboards |
-| `deviceWidgetsConfigurationUpdate` | tak | — | Widgets i Dashboards |
-| `deviceDashboardsConfigurationUpdate` | tak | — | Dashboards i Widgets |
-| `devicePermissionsUpdate` | tak | — | Device, sharing, Operations, Widgets i Dashboards |
-| `widgetsActionUpdate` | tak | tak | Web odświeża Dashboards; Mobile odświeża szczegóły Device |
+| `deviceOperationsConfigurationUpdate` | tak | — | Operations, Device i Widgets |
+| `deviceWidgetsConfigurationUpdate` | tak | — | Widgets |
+| `deviceDashboardsConfigurationUpdate` | tak | — | Widgets; odczyt dashboardów na webie jest wycofany |
+| `devicePermissionsUpdate` | tak | — | Device, sharing, Operations i Widgets |
+| `widgetsActionUpdate` | — | tak | Payload jest rozpoznawany, ale wycofany webowy runtime nie jest odświeżany; Mobile odświeża szczegóły Device |
 | `deviceTileActionUpdate` | tak | tak | Listy Devices aktywnego Home i szczegóły Device; payload zawiera tylko `deviceId` |
 | `devicePresenceUpdate` | tak | tak | Listy Devices aktywnego Home i szczegóły Device; payload zawiera tylko `deviceId` |
 

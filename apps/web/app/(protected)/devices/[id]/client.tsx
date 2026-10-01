@@ -72,7 +72,6 @@ export function DeviceDetailsClient() {
             )}
           </span>
         }
-        description="Device assignment, operations, dashboards, widgets, and access."
         status={
           !isLoading && device ? (
             device.room ? (
@@ -84,14 +83,6 @@ export function DeviceDetailsClient() {
         }
         actions={
           <>
-            {device && (
-              <Link
-                href={`/devices/${device.id}/dashboards`}
-                className={buttonVariants({ size: 'sm', variant: 'outline' })}
-              >
-                Dashboards
-              </Link>
-            )}
             {device?.canManage && (
               <Button
                 size="sm"

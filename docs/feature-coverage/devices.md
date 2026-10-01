@@ -26,7 +26,7 @@
 
 - Mobile edytuje `type`, `operationId`, `displayableOperationId`, `configuration.unit`, `presenceType` i `presenceOperationId` **dla urządzenia** przez istniejący `PATCH /devices/{id}`. Web je odczytuje i renderuje, ale nie zapisuje.
 - Mobilny Home używa [stałego `FlatList` z dwiema kolumnami](https://github.com/SenswaveLabs/Mobile/blob/main/src/components/device/DeviceList.tsx). Nie znaleziono zapisywanego układu kafelków Home ani endpointu per użytkownik/per ekran. Nie należy opisywać takiej konfiguracji jako istniejącego feature'u Mobile.
-- Grid z pozycjami widgetów to osobny [dashboard pojedynczego urządzenia](dashboards.md), już pokryty na webie.
+- Grid z pozycjami widgetów to osobny [dashboard pojedynczego urządzenia](dashboards.md). Jego obsługa na webie jest na razie wycofana; Home/Room, szybkie kafelki, presence i akcje tile pozostają dostępne.
 
 ## Braki i kandydaci na API
 

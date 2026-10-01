@@ -6,7 +6,6 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { toast } from 'sonner';
 import { mutate as globalMutate } from 'swr';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
-import { refreshDashboardDetails, refreshDeviceDashboards } from '@/hooks/api/use-dashboards';
 import { refreshDeviceSharings } from '@/hooks/api/use-device-sharings';
 import { refreshDeviceOperations, refreshOperationDetails } from '@/hooks/api/use-operations';
 import { refreshDeviceWidgets, refreshWidgetDetails } from '@/hooks/api/use-widgets';
@@ -449,13 +448,6 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
             break;
           case 'refresh-widget-details':
             refreshWidgetDetails(effect.widgetId, effect.discard);
-            break;
-          case 'refresh-dashboards':
-          case 'refresh-widget-actions':
-            refreshDeviceDashboards(effect.deviceId);
-            break;
-          case 'refresh-dashboard-details':
-            refreshDashboardDetails(effect.dashboardId, effect.discard);
             break;
           case 'refresh-device-sharings':
             refreshDeviceSharings(effect.deviceId);
