@@ -269,28 +269,19 @@ describe('live update event contract', () => {
       { type: 'refresh-operation-details', operationId: ids.operation, discard: false },
       { type: 'refresh-device-metadata', deviceId: ids.device },
       { type: 'refresh-widgets', deviceId: ids.device },
-      { type: 'refresh-dashboards', deviceId: ids.device },
     ]);
     expect(getLiveUpdateEffects(widgets, ids.home)).toEqual([
       { type: 'refresh-widgets', deviceId: ids.device },
       { type: 'refresh-widget-details', widgetId: ids.widget, discard: false },
-      { type: 'refresh-dashboards', deviceId: ids.device },
     ]);
-    expect(getLiveUpdateEffects(dashboards, ids.home)).toEqual([
-      { type: 'refresh-dashboards', deviceId: ids.device },
-      { type: 'refresh-dashboard-details', dashboardId: ids.dashboard, discard: false },
-      { type: 'refresh-widgets', deviceId: ids.device },
-    ]);
+    expect(getLiveUpdateEffects(dashboards, ids.home)).toEqual([{ type: 'refresh-widgets', deviceId: ids.device }]);
     expect(getLiveUpdateEffects(permissions, ids.home)).toEqual([
       { type: 'refresh-device-metadata', deviceId: ids.device },
       { type: 'refresh-device-sharings', deviceId: ids.device },
       { type: 'refresh-operations', deviceId: ids.device },
       { type: 'refresh-widgets', deviceId: ids.device },
-      { type: 'refresh-dashboards', deviceId: ids.device },
     ]);
-    expect(getLiveUpdateEffects(action, ids.home)).toEqual([
-      { type: 'refresh-widget-actions', deviceId: ids.device, widgetIds: [ids.widget] },
-    ]);
+    expect(getLiveUpdateEffects(action, ids.home)).toEqual([]);
     expect(getLiveUpdateEffects(dataSource, ids.home)).toEqual([
       { type: 'refresh-data-source-client', dataSourceId: ids.dataSource },
       { type: 'refresh-current-home-for-data-source', dataSourceId: ids.dataSource },
@@ -333,11 +324,7 @@ describe('live update event contract', () => {
       widgetId: ids.widget,
       discard: true,
     });
-    expect(getLiveUpdateEffects(dashboard, ids.home)).toContainEqual({
-      type: 'refresh-dashboard-details',
-      dashboardId: ids.dashboard,
-      discard: true,
-    });
+    expect(getLiveUpdateEffects(dashboard, ids.home)).toEqual([{ type: 'refresh-widgets', deviceId: ids.device }]);
   });
 
   it('routes Data Source invalidations to their corresponding REST resources', () => {

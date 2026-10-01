@@ -36,10 +36,6 @@ No shared primitive is implemented inside `apps/web`. The application consumes p
 - `app/(protected)/devices/client.tsx`
 - `app/(protected)/devices/[id]/page.tsx`
 - `app/(protected)/devices/[id]/client.tsx`
-- `app/(protected)/devices/[id]/dashboards/page.tsx`
-- `app/(protected)/devices/[id]/dashboards/client.tsx`
-- `app/(protected)/devices/[id]/dashboards/[dashboardId]/page.tsx`
-- `app/(protected)/devices/[id]/dashboards/[dashboardId]/client.tsx`
 - `app/(protected)/data-sources/page.tsx`
 - `app/(protected)/data-sources/client.tsx`
 - `app/(protected)/data-sources/[id]/page.tsx`
@@ -110,10 +106,6 @@ No shared primitive is implemented inside `apps/web`. The application consumes p
 
 ### Dashboards and widgets
 
-- `components/dashboards/dashboard-list.tsx`
-- `components/dashboards/grid-dashboard.tsx`
-- `components/dashboards/grid-editor.tsx`
-- `components/widgets/runtime/widget-runtime.tsx`
 - `components/widgets/widgets-section.tsx`
 
 ### Domain UI utility
@@ -134,4 +126,3 @@ No complete component file is currently safe to remove without changing behavior
 ## Completion rule
 
 New TSX files must be added to this inventory in the same change. A file may move categories only when its responsibility changes, not merely because its visual styling changes.
-

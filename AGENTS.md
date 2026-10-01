@@ -12,6 +12,8 @@ Senswave is a Smart Home platform for DIY devices. This repository contains two 
 
 Use `pnpm` directly with the Node version provided by the environment. Do not run `nvm use` or use npm/yarn. Keep changes focused and preserve the separation between applications and packages.
 
+Device dashboards and grid editing are currently withdrawn from `apps/web`; #27 is on hold. Home/Room overview, tiles, presence, and quick controls remain supported. Read `docs/feature-coverage/dashboards.md` before revisiting this scope.
+
 ## Read only what the task needs
 
 The detailed rules live in `docs/agent-guide/`. Read the relevant document before acting; do not load the entire guide for a small, known edit.

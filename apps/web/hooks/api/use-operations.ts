@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import useSWR, { mutate as globalMutate } from 'swr';
 import { z } from 'zod';
-import { refreshDeviceDashboards } from '@/hooks/api/use-dashboards';
 import { refreshDeviceWidgets } from '@/hooks/api/use-widgets';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/errors';
@@ -102,7 +101,6 @@ export function useDeleteOperation(deviceId: string) {
       refreshDeviceOperations(deviceId);
       void globalMutate(`/api/v1/devices/operations/${operationId}`, undefined, false);
       refreshDeviceWidgets(deviceId);
-      refreshDeviceDashboards(deviceId);
     } finally {
       setIsDeleting(false);
     }

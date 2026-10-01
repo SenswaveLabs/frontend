@@ -2,6 +2,8 @@
 
 Stan analizy: **2026-09-24**. Zakres: `apps/web` w Next-Frontend, aktualny kod Next-Backend i Mobile. To audyt statyczny wywołań API oraz dostępnych ekranów, bez testów z uruchomionym API. `Pokryte` oznacza istniejący przepływ w UI i wywołanie API, nie gwarancję poprawnego działania produkcyjnego.
 
+Aktualizacja zakresu **2026-10-01**: dashboardy urządzenia, gridy i runtime Widgets wycofano z webu na czas wstrzymania #27. Home/Room, kafelki, presence i szybkie akcje tile pozostają dostępne.
+
 | Moduł / obszar | Dokument | Główna luka webowa |
 | --- | --- | --- |
 | Auth | [auth.md](auth.md) | Reset hasła, ponowne potwierdzenie, Google |
@@ -11,8 +13,8 @@ Stan analizy: **2026-09-24**. Zakres: `apps/web` w Next-Frontend, aktualny kod N
 | Data Sources | [data-sources.md](data-sources.md) | Brak istotnej luki względem Mobile |
 | Devices, tile, presence, device sharing | [devices.md](devices.md) | Edycja tile i presence |
 | Operations | [operations.md](operations.md) | Brak istotnej luki względem Mobile |
-| Widgets | [widgets.md](widgets.md) | Uzupełnienie ergonomii edycji; pełna lista w grid editorze |
-| Dashboards | [dashboards.md](dashboards.md) | Wygodniejsza edycja gridu |
+| Widgets | [widgets.md](widgets.md) | Edycja definicji; runtime wycofany wraz z dashboardami |
+| Dashboards | [dashboards.md](dashboards.md) | Obsługa webowa wycofana; koncepcja wstrzymana (#27) |
 | Automations | [automations.md](automations.md) | Cały moduł webowy |
 | Live Updates | [live-updates.md](live-updates.md) | Brak istotnej luki względem Mobile; synchronizacja po dłuższej przerwie wymaga osobnej decyzji |
 
@@ -27,4 +29,4 @@ Stan analizy: **2026-09-24**. Zakres: `apps/web` w Next-Frontend, aktualny kod N
 
 [Macierz Devices z 18 sierpnia](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/devices-api-frontend-coverage.md), [plan pełnego Devices](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/devices-feature-completion-plan.md), [korekty po audycie](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/devices-feature-post-implementation-corrections-plan.md), [plan lekkiego dashboardu webowego](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/web-devices-dashboard-backend-plan.md), [wymagania Devices Live Updates](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/devices-live-updates-frontend.md), [Homes Live Updates](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/homes-live-updates.md), [Data Sources Live Updates](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/data-sources-live-updates.md).
 
-Plany opisują stan w chwili ich powstania. Zwłaszcza macierz z 18 sierpnia jest starsza od obecnej implementacji webowej Widgets, Dashboards i device sharing. O bieżącym pokryciu decydują źródła trzech aplikacji podlinkowane w plikach modułów.
+Plany opisują stan w chwili ich powstania. Macierz z 18 sierpnia jest starsza od implementacji webowej Widgets i device sharing oraz późniejszego wycofania dashboardów/gridów z webu. O bieżącym pokryciu decydują źródła trzech aplikacji podlinkowane w plikach modułów.

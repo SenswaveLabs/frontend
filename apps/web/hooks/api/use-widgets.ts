@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import useSWR, { mutate as globalMutate } from 'swr';
 import { z } from 'zod';
-import { refreshDeviceDashboards } from '@/hooks/api/use-dashboards';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/errors';
 import {
@@ -20,7 +19,6 @@ const voidSchema = z.union([z.object({}).loose(), z.void(), z.null(), z.undefine
 export function refreshDeviceWidgets(deviceId: string, widgetId?: string, discardWidget = false) {
   void globalMutate((key) => typeof key === 'string' && key.startsWith(widgetsDisplayPrefix) && key.includes(deviceId));
   if (widgetId) refreshWidgetDetails(widgetId, discardWidget);
-  refreshDeviceDashboards(deviceId);
 }
 
 export function refreshWidgetDetails(widgetId: string, discardWidget = false) {
@@ -132,23 +130,4 @@ export function useWidgetState(deviceId: string) {
     }
   };
   return { setWidgetState, isUpdating };
-}
-
-export function useWidgetAction(deviceId: string) {
-  const [pendingWidgetId, setPendingWidgetId] = useState<string | null>(null);
-  const executeWidgetAction = async (widgetId: string, value: boolean | number | string) => {
-    setPendingWidgetId(widgetId);
-    try {
-      await apiClient.post(
-        `/api/v1/devices/widgets/${widgetId}/action`,
-        z.object({ value: z.union([z.boolean(), z.number().finite(), z.string().max(512)]) }),
-        { value },
-        voidSchema,
-      );
-      refreshDeviceDashboards(deviceId);
-    } finally {
-      setPendingWidgetId(null);
-    }
-  };
-  return { executeWidgetAction, pendingWidgetId, isPending: pendingWidgetId !== null, deviceId };
 }
