@@ -63,6 +63,10 @@ Agent-specific directories and generated skill metadata are intentionally local.
 | `turborepo` | Monorepo boundaries, tasks, filters, dependency relationships, and caching. |
 | `shadcn` | Repository-aware workflow for adding, composing, and modifying shadcn/ui components. |
 
+Use `impeccable` as the primary UI design workflow, guided by `apps/web/DESIGN.md` and `apps/landing/DESIGN.md`. Pair it with `shadcn` for component work, `vercel-react-best-practices` for implementation, `web-design-guidelines` for review, and `next-dev-loop` for runtime verification.
+
+The project also keeps `brandkit`, `imagegen-frontend-web`, and `imagegen-frontend-mobile` as optional image workflows. Use them when the requested deliverable is a brand board or a generated website or native-app concept.
+
 Skills contain executable instructions for an agent. Review their source before installing or updating them.
 
 The [Skills CLI](https://skills.sh/) can install the same project-local skill set for all supported agent integrations. Quoting `'*'` prevents the shell from expanding it:
