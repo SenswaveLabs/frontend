@@ -13,9 +13,9 @@ import { DeviceFormDialog } from '@/components/devices/device-form-dialog';
 import { DeviceSharingCard } from '@/components/devices/device-sharing-card';
 import { OperationsSection } from '@/components/operations/operations-section';
 import { PageHeader } from '@/components/patterns/page-header';
-import { getDeviceIconComponent, getHomeIconComponent } from '@/components/ui/icon-picker';
 import { WidgetsSection } from '@/components/widgets/widgets-section';
 import { useDevice } from '@/hooks/api/use-devices';
+import { getDeviceIconComponent, getHomeIconComponent } from '@/lib/icons';
 import { formatDate } from '@/lib/utils/date';
 
 export function DeviceDetailsClient() {

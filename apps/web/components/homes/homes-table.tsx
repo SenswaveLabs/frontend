@@ -16,8 +16,8 @@ import { DeleteHomeDialog } from '@/components/homes/delete-home-dialog';
 import { EditHomeDialog } from '@/components/homes/edit-home-dialog';
 import { DataTableFrame } from '@/components/patterns/data-table-frame';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
-import { getHomeIconComponent } from '@/components/ui/icon-picker';
 import { handleApiError } from '@/lib/api/handle-api-error';
+import { getHomeIconComponent } from '@/lib/icons';
 import type { HomeDto } from '@/lib/schemas/homes';
 
 interface HomesTableProps {

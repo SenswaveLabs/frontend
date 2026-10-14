@@ -19,8 +19,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
-import { getHomeIconComponent } from '@/components/ui/icon-picker';
 import { useLogout } from '@/hooks/api/use-auth';
+import { getHomeIconComponent } from '@/lib/icons';
 import { SidebarUserProfile } from './sidebar-user-profile';
 
 const menuItems = [
