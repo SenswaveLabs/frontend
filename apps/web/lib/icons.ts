@@ -22,6 +22,7 @@ import {
   HelpCircle,
   Home as HomeIcon,
   Hotel,
+  House,
   HousePlug,
   Key,
   Landmark,
@@ -87,7 +88,7 @@ const iconPresentations = new Map<string, Omit<IconOption, 'name'>>([
   ['wifi', { label: 'Wi-Fi', icon: Wifi }],
   ['droplet', { label: 'Water', icon: Droplet }],
   ['flame', { label: 'Flame', icon: Flame }],
-  ['home', { label: 'Home', icon: HomeIcon }],
+  ['home', { label: 'Home', icon: House }],
   ['building', { label: 'Building', icon: Building }],
   ['building-2', { label: 'Building 2', icon: Building2 }],
   ['factory', { label: 'Factory', icon: Factory }],
@@ -138,6 +139,67 @@ const iconAliases = new Map([
   ['sunny', 'sun'],
 ]);
 
+const iconLabels = new Map<string, string>([
+  ['icons.homes.home-outline', 'Home'],
+  ['icons.homes.home', 'House'],
+  ['icons.homes.business-outline', 'Business'],
+  ['icons.homes.building', 'Building'],
+  ['icons.homes.building-2', 'Apartment building'],
+  ['icons.homes.factory', 'Factory'],
+  ['icons.homes.warehouse', 'Warehouse'],
+  ['icons.homes.castle', 'Castle'],
+  ['icons.homes.hotel', 'Hotel'],
+  ['icons.homes.storefront-outline', 'Storefront'],
+  ['icons.homes.store', 'Store'],
+  ['icons.homes.location-outline', 'Location'],
+  ['icons.homes.map-pin', 'Map pin'],
+  ['icons.homes.pin-outline', 'Pin'],
+  ['icons.homes.map-outline', 'Map'],
+  ['icons.homes.people-outline', 'People'],
+  ['icons.homes.heart-outline', 'Heart'],
+  ['icons.homes.leaf-outline', 'Leaf'],
+  ['icons.homes.trees', 'Trees'],
+  ['icons.homes.sunny-outline', 'Sunny'],
+  ['icons.homes.sun', 'Sun'],
+  ['icons.homes.globe-outline', 'Globe'],
+  ['icons.devices.bulb-outline', 'Light bulb'],
+  ['icons.devices.thermometer-outline', 'Thermometer'],
+  ['icons.devices.lock-closed-outline', 'Closed lock'],
+  ['icons.devices.lock-outline', 'Lock'],
+  ['icons.devices.key-outline', 'Key'],
+  ['icons.devices.camera-outline', 'Camera'],
+  ['icons.devices.shield', 'Shield'],
+  ['icons.devices.power-outline', 'Power'],
+  ['icons.devices.plug-outline', 'Plug'],
+  ['icons.devices.zap-outline', 'Electricity'],
+  ['icons.devices.fan-outline', 'Fan'],
+  ['icons.devices.hardware-chip-outline', 'Hardware chip'],
+  ['icons.devices.cpu-outline', 'CPU'],
+  ['icons.devices.wifi-outline', 'Wi-Fi'],
+  ['icons.devices.radio-outline', 'Radio'],
+  ['icons.devices.phone-portrait-outline', 'Phone'],
+  ['icons.devices.laptop-outline', 'Laptop computer'],
+  ['icons.devices.laptop', 'Laptop'],
+  ['icons.devices.desktop-outline', 'Desktop'],
+  ['icons.devices.tv-outline', 'TV'],
+  ['icons.devices.server-outline', 'Server rack'],
+  ['icons.devices.server', 'Server'],
+  ['icons.devices.cloud', 'Cloud'],
+  ['icons.devices.battery-charging-outline', 'Charging battery'],
+  ['icons.devices.battery', 'Battery'],
+  ['icons.devices.alarm-outline', 'Alarm'],
+  ['icons.devices.mic-outline', 'Microphone'],
+  ['icons.devices.finger-print-outline', 'Fingerprint'],
+  ['icons.devices.water-outline', 'Water'],
+  ['icons.devices.droplet-outline', 'Droplet'],
+  ['icons.devices.leaf-outline', 'Leaf'],
+  ['icons.devices.snow-outline', 'Snow'],
+  ['icons.devices.flame-outline', 'Flame'],
+  ['icons.devices.gauge', 'Gauge'],
+  ['icons.devices.box', 'Box'],
+  ['icons.devices.wrench', 'Wrench'],
+]);
+
 const catalogIconOverrides: Record<IconResource, Map<string, LucideIcon>> = {
   homes: new Map([
     ['home-outline', HousePlug],
@@ -177,11 +239,18 @@ export function getDeviceIconComponent(iconName?: string | null) {
   return getIconPresentation(iconName, 'devices')?.icon ?? Cpu;
 }
 
-export function getIconOption(name: string, resource: IconResource): IconOption {
+export function getIconOption(name: string, resource: IconResource, labelKey?: string): IconOption {
   const presentation = getIconPresentation(name, resource);
   return {
     name,
-    label: presentation?.label ?? name,
+    label: (labelKey && iconLabels.get(labelKey)) ?? presentation?.label ?? name,
     icon: presentation?.icon ?? (resource === 'homes' ? HomeIcon : Cpu),
   };
+}
+
+export function filterIconOptions(options: IconOption[], query: string) {
+  const normalizedQuery = query.trim().toLowerCase();
+  return options.filter(
+    (item) => item.name.toLowerCase().includes(normalizedQuery) || item.label.toLowerCase().includes(normalizedQuery),
+  );
 }

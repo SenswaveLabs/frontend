@@ -1,8 +1,9 @@
+import { useMemo } from 'react';
 import useSWR, { mutate as globalMutate } from 'swr';
 import { apiClient } from '@/lib/api/api-client';
 import { config } from '@/lib/config';
 import type { IconResource } from '@/lib/icons';
-import { iconCatalogSchema } from '@/lib/schemas/icons';
+import { type IconCatalogEntry, iconCatalogSchema } from '@/lib/schemas/icons';
 import { useAuthStore } from '@/stores/auth';
 
 export function useIconCatalog(resource: IconResource, enabled = true) {
@@ -11,7 +12,7 @@ export function useIconCatalog(resource: IconResource, enabled = true) {
   const url = `/api/v1/${resource}/icons`;
   const key = isAuthenticated && userId && enabled ? [url, config.apiUrl, userId] : null;
 
-  const { data, error, mutate, isValidating } = useSWR<string[], Error>(
+  const { data, error, mutate, isValidating } = useSWR<IconCatalogEntry[], Error>(
     key,
     ([path]: [string, string, string]) => apiClient.get(path, iconCatalogSchema),
     {
@@ -20,9 +21,12 @@ export function useIconCatalog(resource: IconResource, enabled = true) {
       shouldRetryOnError: false,
     },
   );
+  const metadata = error ? undefined : data;
+  const icons = useMemo(() => metadata?.map(({ key }) => key), [metadata]);
 
   return {
-    icons: error ? undefined : data,
+    icons,
+    metadata,
     isLoading: enabled && data === undefined && error === undefined,
     isRefreshing: isValidating,
     error,

@@ -12,7 +12,7 @@ import { Spinner } from '@workspace/ui/spinner';
 import { ChevronsUpDown, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { useIconCatalog } from '@/hooks/api/use-icon-catalog';
-import { getIconOption, type IconResource } from '@/lib/icons';
+import { filterIconOptions, getIconOption, type IconResource } from '@/lib/icons';
 
 interface IconPickerProps {
   resource: IconResource;
@@ -39,13 +39,11 @@ export function IconPicker({
 }: IconPickerProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const selectedItem = getIconOption(value ?? '', resource);
+  const selectedLabelKey = catalog.metadata?.find((entry) => entry.key === value)?.labelKey;
+  const selectedItem = getIconOption(value ?? '', resource, selectedLabelKey);
   const CurrentIcon = selectedItem.icon;
-  const query = search.trim().toLowerCase();
-  const options = (catalog.icons ?? []).map((key) => getIconOption(key, resource));
-  const filteredIcons = options.filter(
-    (item) => item.name.toLowerCase().includes(query) || item.label.toLowerCase().includes(query),
-  );
+  const options = (catalog.metadata ?? []).map(({ key, labelKey }) => getIconOption(key, resource, labelKey));
+  const filteredIcons = filterIconOptions(options, search);
   const unavailable = !catalog.icons?.length;
 
   return (
