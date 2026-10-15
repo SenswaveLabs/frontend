@@ -7,6 +7,7 @@ import {
   Building2,
   Camera,
   Castle,
+  CircuitBoard,
   Cloud,
   Compass,
   Cpu,
@@ -21,12 +22,17 @@ import {
   HelpCircle,
   Home as HomeIcon,
   Hotel,
+  HousePlug,
   Key,
+  Landmark,
   Laptop,
+  LaptopMinimal,
   Layers,
   Leaf,
   Lightbulb,
+  LocateFixed,
   Lock,
+  LockKeyhole,
   type LucideIcon,
   Map as MapIcon,
   MapPin,
@@ -38,16 +44,20 @@ import {
   Power,
   Radio,
   Server,
+  ServerCog,
   Shield,
+  ShoppingBag,
   Smartphone,
   Snowflake,
   Store,
   Sun,
+  SunDim,
   Thermometer,
   Trees,
   Tv,
   Users,
   Warehouse,
+  Waves,
   Wifi,
   Wrench,
   Zap,
@@ -128,11 +138,31 @@ const iconAliases = new Map([
   ['sunny', 'sun'],
 ]);
 
+const catalogIconOverrides: Record<IconResource, Map<string, LucideIcon>> = {
+  homes: new Map([
+    ['home-outline', HousePlug],
+    ['business-outline', Landmark],
+    ['storefront-outline', ShoppingBag],
+    ['location-outline', LocateFixed],
+    ['sunny-outline', SunDim],
+  ]),
+  devices: new Map([
+    ['lock-closed-outline', LockKeyhole],
+    ['hardware-chip-outline', CircuitBoard],
+    ['laptop-outline', LaptopMinimal],
+    ['server-outline', ServerCog],
+    ['water-outline', Waves],
+  ]),
+};
+
 const iconSuffix = /-(outline|sharp|fill|solid)$/;
 
-function getIconPresentation(iconName?: string | null) {
-  const name = iconName?.trim().toLowerCase().replace(iconSuffix, '') ?? '';
-  return iconPresentations.get(iconAliases.get(name) ?? name);
+function getIconPresentation(iconName?: string | null, resource?: IconResource) {
+  const key = iconName?.trim().toLowerCase() ?? '';
+  const name = key.replace(iconSuffix, '');
+  const presentation = iconPresentations.get(iconAliases.get(name) ?? name);
+  const icon = resource && catalogIconOverrides[resource].get(key);
+  return presentation && icon ? { ...presentation, icon } : presentation;
 }
 
 export function resolveIconComponent(iconName?: string | null, fallback: LucideIcon = HelpCircle) {
@@ -140,15 +170,15 @@ export function resolveIconComponent(iconName?: string | null, fallback: LucideI
 }
 
 export function getHomeIconComponent(iconName?: string | null) {
-  return resolveIconComponent(iconName, HomeIcon);
+  return getIconPresentation(iconName, 'homes')?.icon ?? HomeIcon;
 }
 
 export function getDeviceIconComponent(iconName?: string | null) {
-  return resolveIconComponent(iconName, Cpu);
+  return getIconPresentation(iconName, 'devices')?.icon ?? Cpu;
 }
 
 export function getIconOption(name: string, resource: IconResource): IconOption {
-  const presentation = getIconPresentation(name);
+  const presentation = getIconPresentation(name, resource);
   return {
     name,
     label: presentation?.label ?? name,
