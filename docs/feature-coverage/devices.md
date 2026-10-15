@@ -5,6 +5,7 @@
 | Endpoint backendu | Web | Mobile | Rola |
 | --- | --- | --- | --- |
 | `GET /api/v1/devices` | tak | — | Lista zarządzania na webie |
+| `GET /api/v1/devices/icons` | tak | do weryfikacji | Katalog kluczy Device; oddzielny od ikon Home oraz widgetów |
 | `GET /api/v1/devices/display` | —; używa v2 | tak | Lista kart Mobile |
 | `GET /api/v2/devices/display` | tak | — | Paginowana lista kart web, Home/Room, tile, presence, `canAct` |
 | `GET /api/v1/devices/{deviceId}` | —; używa v2 | tak | Szczegóły dla konfiguracji Mobile |
@@ -21,6 +22,8 @@
 **Referencje backendu:** [Devices endpointy](https://github.com/SenswaveLabs/Next-Backend/tree/dev/src/Modules/Devices/Senswave.Devices.Api/Devices/), [Sharing endpointy](https://github.com/SenswaveLabs/Next-Backend/tree/dev/src/Modules/Devices/Senswave.Devices.Api/Sharings/), [UpdateDeviceRequest](https://github.com/SenswaveLabs/Next-Backend/blob/dev/src/Modules/Devices/Senswave.Devices.Api/Devices/UpdateDevice/UpdateDeviceRequest.cs), [plan webowego dashboardu](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/web-devices-dashboard-backend-plan.md), [plan zakresu Devices](https://github.com/SenswaveLabs/Next-Backend/blob/dev/docs/devices-feature-completion-plan.md).
 
 **Referencje klientów:** [web Devices hooks](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/hooks/api/use-devices.ts), [web szybki dashboard](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/app/%28protected%29/dashboard-client.tsx), [web akcja tile](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/hooks/api/use-device-tile-action.ts), [web formularz urządzenia](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/components/devices/device-form-dialog.tsx), [web sharing](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/components/devices/device-sharing-card.tsx), [Mobile DeviceForm](https://github.com/SenswaveLabs/Mobile/blob/main/src/components/device/DeviceForm.tsx), [Mobile DeviceList](https://github.com/SenswaveLabs/Mobile/blob/main/src/components/device/DeviceList.tsx), [Mobile DeviceListProvider](https://github.com/SenswaveLabs/Mobile/blob/main/src/contexts/custom/DeviceListProvider.tsx).
+
+Katalog ikon wymaga wdrożenia backendu z [4979c3c](https://github.com/SenswaveLabs/Next-Backend/commit/4979c3c40f14238fbc9aa4a7e8a3b7d2f43f80c3) razem z klientami. Web waliduje domyślne `bulb-outline` w pobranym katalogu, zachowuje historyczne klucze podczas edycji i pomija niezmienioną ikonę w PATCH. Błąd katalogu nie blokuje zmian pozostałych metadanych z zachowaniem istniejącej ikony.
 
 ## Granica między tile i układem
 

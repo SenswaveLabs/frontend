@@ -14,8 +14,10 @@ import { FormDialog } from '@/components/patterns/form-dialog';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { IconPicker } from '@/components/ui/icon-picker';
 import { useCreateHome } from '@/hooks/api/use-homes';
+import { useIconCatalog } from '@/hooks/api/use-icon-catalog';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import { CreateHomeRequest, createHomeRequestSchema } from '@/lib/schemas/homes';
+import { createIconSelectionSchema } from '@/lib/schemas/icons';
 
 interface AddHomeDialogProps {
   open: boolean;
@@ -28,9 +30,11 @@ type CreateHomeFormInput = z.input<typeof createHomeRequestSchema>;
 export function AddHomeDialog({ open, onOpenChange, onSuccess }: AddHomeDialogProps) {
   const { createHome, isCreating } = useCreateHome();
   const { notifyHomeCreatedOrJoined } = useCurrentHome();
+  const catalog = useIconCatalog('homes', open);
+  const iconSchema = createIconSelectionSchema(catalog.icons);
 
   const form = useForm<CreateHomeFormInput>({
-    resolver: zodResolver(createHomeRequestSchema),
+    resolver: zodResolver(createHomeRequestSchema.extend({ icon: iconSchema })),
     defaultValues: {
       name: '',
       icon: 'home',
@@ -79,7 +83,7 @@ export function AddHomeDialog({ open, onOpenChange, onSuccess }: AddHomeDialogPr
           <Button
             type="submit"
             form="add-home-form"
-            disabled={isCreating}
+            disabled={isCreating || !iconSchema.safeParse(form.watch('icon')).success}
           >
             {isCreating && <Spinner data-icon="inline-start" />}
             Save Home
@@ -123,7 +127,10 @@ export function AddHomeDialog({ open, onOpenChange, onSuccess }: AddHomeDialogPr
               >
                 <FieldLabel htmlFor="add-home-icon">Icon</FieldLabel>
                 <IconPicker
+                  resource="homes"
+                  catalog={catalog}
                   id="add-home-icon"
+                  aria-invalid={fieldState.invalid}
                   value={field.value}
                   onChange={field.onChange}
                   disabled={isCreating}

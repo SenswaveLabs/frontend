@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { mutate as globalMutate } from 'swr';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { refreshDeviceSharings } from '@/hooks/api/use-device-sharings';
+import { refreshIconCatalogs } from '@/hooks/api/use-icon-catalog';
 import { refreshDeviceOperations, refreshOperationDetails } from '@/hooks/api/use-operations';
 import { refreshDeviceWidgets, refreshWidgetDetails } from '@/hooks/api/use-widgets';
 import { config } from '@/lib/config';
@@ -151,6 +152,7 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
   const refreshHomesRestCaches = useCallback(async () => {
     await Promise.all([
       globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v2/homes')),
+      refreshIconCatalogs(),
       currentHomeRef.current?.id ? refreshCurrentHomeRef.current() : Promise.resolve(),
     ]);
   }, []);
@@ -175,6 +177,7 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
 
     const refreshOnResume = () => {
       void refreshDataSourceRestCaches();
+      void refreshIconCatalogs();
     };
     const refreshWhenVisible = () => {
       if (document.visibilityState === 'visible') refreshOnResume();

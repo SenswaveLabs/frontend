@@ -19,9 +19,9 @@ import { ReadOnlyMap } from '@/components/homes/readonly-map';
 import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { RoomsCard } from '@/components/rooms/rooms-card';
-import { getHomeIconComponent } from '@/components/ui/icon-picker';
 import { useHome } from '@/hooks/api/use-homes';
 import { handleApiError } from '@/lib/api/handle-api-error';
+import { getHomeIconComponent } from '@/lib/icons';
 import { ClientStatus } from '@/lib/schemas/data-sources';
 
 export function HomeDetailsClient() {

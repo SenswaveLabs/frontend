@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { DeleteDeviceDialog } from '@/components/devices/delete-device-dialog';
 import { DeviceFormDialog } from '@/components/devices/device-form-dialog';
 import { DataTableFrame } from '@/components/patterns/data-table-frame';
-import { getDeviceIconComponent, getHomeIconComponent } from '@/components/ui/icon-picker';
+import { getDeviceIconComponent, getHomeIconComponent } from '@/lib/icons';
 import type { DeviceListItem } from '@/lib/schemas/devices';
 import { formatDate } from '@/lib/utils/date';
 

@@ -57,7 +57,7 @@ export const getHomesResponseSchema = z.union([
 
 export const createHomeRequestSchema = z.object({
   name: z.string().min(1, 'Home name is required.').max(100, 'Home name must be at most 100 characters long.'),
-  icon: z.string().optional(),
+  icon: z.string().min(1, 'Icon is required.'),
   dataSourceId: z.string().nullable().optional(),
   latitude: z.coerce
     .number({ message: 'Latitude must be a valid number.' })
