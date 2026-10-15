@@ -3,10 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refreshIconCatalogs, useIconCatalog } from '@/hooks/api/use-icon-catalog';
 import type { IconResource } from '@/lib/icons';
-import { deviceIconCatalog, homeIconCatalog } from '@/lib/schemas/icon-catalogs.fixture';
+import { deviceIconCatalog, deviceIconKeys, homeIconCatalog, homeIconKeys } from '@/lib/schemas/icon-catalogs.fixture';
+import type { IconCatalogEntry } from '@/lib/schemas/icons';
 
 type CatalogKey = [string, string, string];
-type CatalogFetcher = (key: CatalogKey) => Promise<string[]>;
+type CatalogFetcher = (key: CatalogKey) => Promise<IconCatalogEntry[]>;
 
 const mocks = vi.hoisted(() => ({
   backend: 'https://backend.example',
@@ -22,10 +23,10 @@ const mocks = vi.hoisted(() => ({
         fetcher: CatalogFetcher,
         options: unknown,
       ) => {
-        data?: string[];
+        data?: IconCatalogEntry[];
         error?: Error;
         isValidating: boolean;
-        mutate: () => Promise<string[] | undefined>;
+        mutate: () => Promise<IconCatalogEntry[] | undefined>;
       }
     >(),
   mutate: vi.fn<(filter: (key: unknown) => boolean) => Promise<unknown>>(),
@@ -72,24 +73,31 @@ afterEach(() => {
 
 describe('resource icon catalogs', () => {
   it.each([
-    ['homes', '/api/v1/homes/icons', homeIconCatalog],
-    ['devices', '/api/v1/devices/icons', deviceIconCatalog],
+    ['homes', '/api/v1/homes/icons', homeIconCatalog, homeIconKeys],
+    ['devices', '/api/v1/devices/icons', deviceIconCatalog, deviceIconKeys],
   ] as const)(
-    'fetches and validates the authenticated %s catalog without a resource ID',
-    async (resource, path, keys) => {
-      const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(keys)));
+    'fetches and validates authenticated %s metadata while exposing exact keys',
+    async (resource, path, entries, keys) => {
+      const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(entries)));
       vi.stubGlobal('fetch', fetch);
-      renderCatalog(resource);
+      mocks.useSWR.mockReturnValue({ data: entries, isValidating: false, mutate: async () => entries });
+      const result = renderCatalog(resource);
       const call = mocks.useSWR.mock.calls[0];
       if (!call?.[0]) throw new Error('Catalog did not register a cache key.');
       expect(call[0]).toEqual([path, 'https://backend.example', 'account-one']);
-      expect(await call[1](call[0])).toEqual(keys);
+      expect(await call[1](call[0])).toEqual(entries);
+      expect(result).toMatchObject({ metadata: entries, icons: keys });
       expect(fetch.mock.calls[0]?.[0]).toBe(`https://backend.example${path}`);
       expect(fetch.mock.calls[0]?.[1].headers.get('Authorization')).toBe('Bearer test-access-token');
+      expect(keys).toEqual(entries.map(({ key }) => key));
     },
   );
 
-  it.each([null, { icons: ['home'] }, ['home', 1]])('rejects malformed API response %j', async (response) => {
+  it.each(
+    [null, { icons: ['home'] }, ['home-outline'], ['home-outline', 1], [{ key: 'home-outline' }]].map((response) => ({
+      response,
+    })),
+  )('rejects malformed or old API response %j', async ({ response }) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(response))));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     renderCatalog();
@@ -123,7 +131,7 @@ describe('resource icon catalogs', () => {
   });
 
   it('exposes loading without offering local fallback choices', () => {
-    expect(renderCatalog()).toMatchObject({ icons: undefined, isLoading: true });
+    expect(renderCatalog()).toMatchObject({ icons: undefined, metadata: undefined, isLoading: true });
   });
 
   it('discards stale options after catalog failure while retaining a retry action', async () => {
@@ -131,7 +139,7 @@ describe('resource icon catalogs', () => {
     const error = new Error('Catalog unavailable');
     mocks.useSWR.mockReturnValue({ data: homeIconCatalog, error, isValidating: false, mutate: refresh });
     const result = renderCatalog();
-    expect(result).toMatchObject({ icons: undefined, error, isLoading: false });
+    expect(result).toMatchObject({ icons: undefined, metadata: undefined, error, isLoading: false });
     expect(await result.refresh()).toEqual(homeIconCatalog);
   });
 

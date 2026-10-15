@@ -15,15 +15,44 @@ import {
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { getDeviceIconComponent, getHomeIconComponent, getIconOption } from '@/lib/icons';
+import { filterIconOptions, getDeviceIconComponent, getHomeIconComponent, getIconOption } from '@/lib/icons';
 import { createDeviceRequestSchema, updateDeviceRequestSchema } from '@/lib/schemas/devices';
 import { createHomeRequestSchema, updateHomeRequestSchema } from '@/lib/schemas/homes';
-import { deviceIconCatalog, homeIconCatalog } from '@/lib/schemas/icon-catalogs.fixture';
+import { deviceIconKeys, homeIconKeys } from '@/lib/schemas/icon-catalogs.fixture';
 import { createIconSelectionSchema, iconCatalogSchema } from '@/lib/schemas/icons';
+import geometry from '@/lib/schemas/resource-icon-geometry.fixture.json';
 
-function renderGlyph(icon: LucideIcon) {
-  return renderToStaticMarkup(createElement(icon)).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+const ROOT_SVG_REGEX = /^<svg\b([^>]*)>([\s\S]*)<\/svg>$/;
+const SVG_ATTRIBUTE_REGEX = /([A-Za-z_:][\w:.-]*)="([^"]*)"/g;
+const SVG_NODE_REGEX = /<([A-Za-z][\w-]*)\b([^>]*?)(?:\/>|><\/\1>)/g;
+
+function renderGeometry(icon: LucideIcon) {
+  const markup = renderToStaticMarkup(createElement(icon, { size: 24, strokeWidth: 2 }));
+  const root = ROOT_SVG_REGEX.exec(markup);
+  if (!root?.[1] || root[2] === undefined) throw new Error('Lucide icon did not render an SVG.');
+  const rootAttributes = Object.fromEntries(
+    [...root[1].matchAll(SVG_ATTRIBUTE_REGEX)].map(([, key, value]) => [key, value]),
+  );
+  const nodes = [...root[2].matchAll(SVG_NODE_REGEX)].map(([, type, rawAttributes]) => {
+    if (type === undefined || rawAttributes === undefined) throw new Error('Lucide icon rendered an invalid node.');
+    return {
+      type,
+      attributes: Object.fromEntries(
+        [...rawAttributes.matchAll(SVG_ATTRIBUTE_REGEX)].map(([, key, value]) => [key, value]),
+      ),
+    };
+  });
+  return {
+    viewBox: rootAttributes.viewBox,
+    strokeWidth: Number(rootAttributes['stroke-width']),
+    nodes,
+  };
 }
+
+const catalogEntries = [
+  ...geometry.resources.homes.map((entry) => [entry.key, 'homes', entry.labelKey, entry.labelEn] as const),
+  ...geometry.resources.devices.map((entry) => [entry.key, 'devices', entry.labelKey, entry.labelEn] as const),
+];
 
 describe('backend icon contract', () => {
   it.each([
@@ -56,26 +85,48 @@ describe('backend icon contract', () => {
     expect(createDeviceRequestSchema.parse({ homeId: 'home-id', name: 'New device' }).icon).toBe('bulb-outline');
   });
 
-  it.each(homeIconCatalog)('presents Home catalog key %s without changing its value', (key) => {
-    const option = getIconOption(key, 'homes');
+  it.each(catalogEntries)('keeps exact key %s and uses its server labelKey', (key, resource, labelKey, labelEn) => {
+    const option = getIconOption(key, resource, labelKey);
     expect(option.name).toBe(key);
-    expect(option.label).not.toBe(key);
+    expect(option.label).toBe(labelEn);
   });
 
-  it.each(deviceIconCatalog)('presents Device catalog key %s without changing its value', (key) => {
-    const option = getIconOption(key, 'devices');
-    expect(option.name).toBe(key);
-    expect(option.label).not.toBe(key);
+  it('uses every canonical key with its expected installed Lucide primitive geometry', () => {
+    for (const resource of ['homes', 'devices'] as const) {
+      for (const entry of geometry.resources[resource]) {
+        expect(renderGeometry(getIconOption(entry.key, resource).icon)).toEqual({
+          viewBox: geometry.viewBox,
+          strokeWidth: geometry.strokeWidth,
+          nodes: geometry.symbols[entry.symbol as keyof typeof geometry.symbols],
+        });
+      }
+    }
   });
 
-  it('uses a unique glyph for every current Home catalog key', () => {
-    const glyphs = homeIconCatalog.map((key) => renderGlyph(getIconOption(key, 'homes').icon));
-    expect(new Set(glyphs).size).toBe(homeIconCatalog.length);
+  it('keeps a unique glyph for every current Home catalog key', () => {
+    const glyphs = homeIconKeys.map((key) => JSON.stringify(renderGeometry(getIconOption(key, 'homes').icon).nodes));
+    expect(new Set(glyphs).size).toBe(homeIconKeys.length);
   });
 
-  it('uses a unique glyph for every current Device catalog key', () => {
-    const glyphs = deviceIconCatalog.map((key) => renderGlyph(getIconOption(key, 'devices').icon));
-    expect(new Set(glyphs).size).toBe(deviceIconCatalog.length);
+  it('keeps a unique glyph for every current Device catalog key', () => {
+    const glyphs = deviceIconKeys.map((key) =>
+      JSON.stringify(renderGeometry(getIconOption(key, 'devices').icon).nodes),
+    );
+    expect(new Set(glyphs).size).toBe(deviceIconKeys.length);
+  });
+
+  it('uses the server-selected labelKey for the local English label', () => {
+    expect(getIconOption('home-outline', 'homes', 'icons.homes.business-outline').label).toBe('Business');
+  });
+
+  it('searches catalog options by their labelKey-selected English label', () => {
+    const option = getIconOption('building-2', 'homes', 'icons.homes.building-2');
+    expect(filterIconOptions([option], 'apartment')).toEqual([option]);
+  });
+
+  it.each(['constructor', '__proto__'])('uses a safe fallback for unknown labelKey %s', (labelKey) => {
+    expect(getIconOption('home', 'homes', labelKey).label).toBe('Home');
+    expect(getIconOption('__proto__', 'homes', labelKey).label).toBe('__proto__');
   });
 
   it('renders historical aliases while preserving their stored keys', () => {
@@ -99,11 +150,35 @@ describe('backend icon contract', () => {
   });
 
   it('accepts a new unknown presentation key supplied by the backend', () => {
-    const catalog = iconCatalogSchema.parse(['Future.Device']);
-    expect(createIconSelectionSchema(catalog).parse('Future.Device')).toBe('Future.Device');
+    const catalog = iconCatalogSchema.parse([{ key: 'Future.Device', labelKey: 'icons.devices.future-device' }]);
+    expect(createIconSelectionSchema(catalog.map(({ key }) => key)).parse('Future.Device')).toBe('Future.Device');
   });
 
-  it.each([null, {}, 'home', [1], [''], [' '], ['home', 'home']])('rejects malformed catalog %j', (response) => {
+  it('accepts exact V1 metadata and rejects duplicate keys', () => {
+    expect(iconCatalogSchema.parse([{ key: 'home-outline', labelKey: 'icons.homes.home-outline' }])).toEqual([
+      { key: 'home-outline', labelKey: 'icons.homes.home-outline' },
+    ]);
+    expect(
+      iconCatalogSchema.safeParse([
+        { key: 'home-outline', labelKey: 'icons.homes.home-outline' },
+        { key: 'home-outline', labelKey: 'icons.homes.other-home' },
+      ]).success,
+    ).toBe(false);
+  });
+
+  it.each(
+    [
+      null,
+      {},
+      'home',
+      ['home'],
+      ['home', 1],
+      [{ key: 'home-outline' }],
+      [{ key: '', labelKey: 'icons.homes.home-outline' }],
+      [{ key: 'home-outline', labelKey: '' }],
+      [{ key: 'home-outline', labelKey: 'icons.homes.home-outline', symbol: 'House' }],
+    ].map((response) => ({ response })),
+  )('rejects malformed or old catalog %j', ({ response }) => {
     expect(iconCatalogSchema.safeParse(response).success).toBe(false);
   });
 
@@ -113,9 +188,9 @@ describe('backend icon contract', () => {
   });
 
   it.each([
-    [homeIconCatalog, 'home'],
-    [homeIconCatalog, 'home-outline'],
-    [deviceIconCatalog, 'bulb-outline'],
+    [homeIconKeys, 'home'],
+    [homeIconKeys, 'home-outline'],
+    [deviceIconKeys, 'bulb-outline'],
   ])('validates supported defaults against the loaded catalog', (catalog, key) => {
     expect(createIconSelectionSchema(catalog).parse(key)).toBe(key);
     expect(createIconSelectionSchema(undefined).safeParse(key).success).toBe(false);
@@ -123,10 +198,10 @@ describe('backend icon contract', () => {
   });
 
   it('rejects wrong-resource, differently cased and padded keys', () => {
-    expect(createIconSelectionSchema(homeIconCatalog).safeParse('bulb-outline').success).toBe(false);
-    expect(createIconSelectionSchema(deviceIconCatalog).safeParse('home').success).toBe(false);
-    expect(createIconSelectionSchema(homeIconCatalog).safeParse('HOME').success).toBe(false);
-    expect(createIconSelectionSchema(homeIconCatalog).safeParse(' home ').success).toBe(false);
+    expect(createIconSelectionSchema(homeIconKeys).safeParse('bulb-outline').success).toBe(false);
+    expect(createIconSelectionSchema(deviceIconKeys).safeParse('home').success).toBe(false);
+    expect(createIconSelectionSchema(homeIconKeys).safeParse('HOME').success).toBe(false);
+    expect(createIconSelectionSchema(homeIconKeys).safeParse(' home ').success).toBe(false);
   });
 
   it.each([undefined, []])('allows unrelated edits retaining historical icons when catalog is %j', (catalog) => {

@@ -3,8 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IconPicker } from '@/components/ui/icon-picker';
 import type { useIconCatalog } from '@/hooks/api/use-icon-catalog';
+import { deviceIconCatalog, homeIconCatalog } from '@/lib/schemas/icon-catalogs.fixture';
 
 const captured = vi.hoisted(() => ({ content: null as ReactNode }));
+
+function requiredEntry<T>(entry: T | undefined): T {
+  if (entry === undefined) throw new Error('Expected an icon catalog fixture entry.');
+  return entry;
+}
 
 // Server rendering cannot open portals; expose the real picker contents to the renderer.
 vi.mock('@workspace/ui/popover', async () => {
@@ -32,9 +38,13 @@ function clickChoice(node: ReactNode, label: string): boolean {
   return false;
 }
 
-function catalog(overrides: Partial<ReturnType<typeof useIconCatalog>> = {}): ReturnType<typeof useIconCatalog> {
+function catalog(
+  entries = [requiredEntry(homeIconCatalog[0])],
+  overrides: Partial<ReturnType<typeof useIconCatalog>> = {},
+): ReturnType<typeof useIconCatalog> {
   return {
-    icons: ['home-outline'],
+    icons: entries.map(({ key }) => key),
+    metadata: entries,
     isLoading: false,
     isRefreshing: false,
     error: undefined,
@@ -50,7 +60,12 @@ beforeEach(() => {
 describe('catalog-driven icon picker', () => {
   it('offers only fetched Home keys rather than the local presentation registry', () => {
     const html = renderToStaticMarkup(
-      createElement(IconPicker, { resource: 'homes', catalog: catalog(), value: 'home-outline', onChange: vi.fn() }),
+      createElement(IconPicker, {
+        resource: 'homes',
+        catalog: catalog([requiredEntry(homeIconCatalog[0])]),
+        value: 'home-outline',
+        onChange: vi.fn(),
+      }),
     );
     expect(html).toContain('aria-label="Home (home-outline)"');
     expect(html).toContain('aria-pressed="true"');
@@ -60,35 +75,45 @@ describe('catalog-driven icon picker', () => {
 
   it('offers Device keys and emits their exact case-sensitive backend value', () => {
     const onChange = vi.fn();
+    const entries = [
+      requiredEntry(deviceIconCatalog.find(({ key }) => key === 'lock-closed-outline')),
+      { key: 'Future.Device', labelKey: 'icons.devices.future-device' },
+    ];
     const html = renderToStaticMarkup(
       createElement(IconPicker, {
         resource: 'devices',
-        catalog: catalog({ icons: ['lock-closed-outline', 'Future.Device'] }),
+        catalog: catalog(entries),
         value: 'Future.Device',
         onChange,
       }),
     );
-    expect(html).toContain('Lock (lock-closed-outline)');
+    expect(html).toContain('Closed lock (lock-closed-outline)');
     expect(html).not.toContain('home-outline');
     expect(clickChoice(captured.content, 'Future.Device (Future.Device)')).toBe(true);
     expect(onChange.mock.calls).toEqual([['Future.Device']]);
-    expect(clickChoice(captured.content, 'Lock (lock-closed-outline)')).toBe(true);
+    expect(clickChoice(captured.content, 'Closed lock (lock-closed-outline)')).toBe(true);
     expect(onChange.mock.calls[1]).toEqual(['lock-closed-outline']);
   });
 
   it('does not mark a differently cased stored key as selected', () => {
     const html = renderToStaticMarkup(
-      createElement(IconPicker, { resource: 'homes', catalog: catalog(), value: 'HOME-OUTLINE', onChange: vi.fn() }),
+      createElement(IconPicker, {
+        resource: 'homes',
+        catalog: catalog([requiredEntry(homeIconCatalog[0])]),
+        value: 'HOME-OUTLINE',
+        onChange: vi.fn(),
+      }),
     );
     expect(html).not.toContain('aria-pressed="true"');
   });
 
   it('previews unknown Device values with the Device fallback and preserves the selection', () => {
     const onChange = vi.fn();
+    const entry = requiredEntry(deviceIconCatalog.find(({ key }) => key === 'bulb-outline'));
     const html = renderToStaticMarkup(
       createElement(IconPicker, {
         resource: 'devices',
-        catalog: catalog({ icons: ['bulb-outline'] }),
+        catalog: catalog([entry]),
         value: 'historical-device',
         onChange,
       }),
@@ -99,16 +124,33 @@ describe('catalog-driven icon picker', () => {
     expect(onChange.mock.calls).toEqual([]);
   });
 
+  it('uses the server-selected label for the visible and accessible picker labels', () => {
+    const onChange = vi.fn();
+    const html = renderToStaticMarkup(
+      createElement(IconPicker, {
+        resource: 'homes',
+        catalog: catalog([{ key: 'home-outline', labelKey: 'icons.homes.business-outline' }]),
+        value: 'home-outline',
+        onChange,
+      }),
+    );
+    expect(html).toContain('Business</span>');
+    expect(html).toContain('aria-label="Business (home-outline)"');
+    expect(html).toContain('title="Business (home-outline)"');
+    expect(clickChoice(captured.content, 'Business (home-outline)')).toBe(true);
+    expect(onChange.mock.calls).toEqual([['home-outline']]);
+  });
+
   it.each([
     [{ icons: undefined, isLoading: true }, 'Loading icons…'],
-    [{ icons: undefined, error: new Error('Invalid catalog') }, 'Unable to load icons'],
-    [{ icons: [] }, 'No icons available'],
+    [{ icons: undefined, metadata: undefined, error: new Error('Invalid catalog') }, 'Unable to load icons'],
+    [{ icons: [], metadata: [] }, 'No icons available'],
   ])('handles unavailable catalogs without replacing an existing icon', (state, message) => {
     const onChange = vi.fn();
     const html = renderToStaticMarkup(
       createElement(IconPicker, {
         resource: 'homes',
-        catalog: catalog(state),
+        catalog: catalog([], state),
         value: 'historical-home',
         onChange,
       }),

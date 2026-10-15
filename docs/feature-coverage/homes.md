@@ -8,7 +8,7 @@ Pełne trasy mają prefiks `/api/v{version}` nadany przez [Startup backendu](htt
 | --- | --- | --- | --- |
 | `GET /api/v1/homes` | —; używa v2 | tak | Starsza lista |
 | `GET /api/v2/homes` | tak | — | Lista z paginacją |
-| `GET /api/v1/homes/icons` | tak | do weryfikacji | Katalog kluczy Home; lokalne glify i etykiety, dokładne klucze w zapisach |
+| `GET /api/v1/homes/icons` | tak | do weryfikacji | Katalog V1 `{ key, labelKey }`; etykiety z lokalnego słownika EN, dokładne klucze w zapisach |
 | `GET /api/v1/homes/current` | tak | tak | Wybór bieżącego Home |
 | `GET /api/v1/homes/{homeId}` | tak | tak | Szczegóły, Rooms i Data Source |
 | `POST /api/v1/homes` | tak | tak | Nazwa, ikona, lokalizacja, opcjonalny Data Source |
@@ -31,7 +31,7 @@ Pełne trasy mają prefiks `/api/v{version}` nadany przez [Startup backendu](htt
 
 **Referencje klientów:** [web Homes hooks](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/hooks/api/use-homes.ts), [web Rooms hooks](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/hooks/api/use-rooms.ts), [web Home sharing hooks](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/hooks/api/use-home-sharings.ts), [web formularz Home](https://github.com/SenswaveLabs/Next-Frontend/blob/dev/apps/web/components/homes/edit-home-dialog.tsx), [Mobile HomeProvider](https://github.com/SenswaveLabs/Mobile/blob/main/src/contexts/domain/HomeProvider.tsx), [Mobile przypisanie Data Source](https://github.com/SenswaveLabs/Mobile/blob/main/src/app/%28app%29/home/dataSource/select.tsx), [Mobile Home details i odpięcie Data Source](https://github.com/SenswaveLabs/Mobile/blob/main/src/app/%28app%29/home/details.tsx), [Mobile sharing](https://github.com/SenswaveLabs/Mobile/blob/main/src/components/homeSharing/HomeSharingList.tsx).
 
-Katalog ikon wymaga wdrożenia backendu z [4979c3c](https://github.com/SenswaveLabs/Next-Backend/commit/4979c3c40f14238fbc9aa4a7e8a3b7d2f43f80c3) razem z klientami. Web nie zastępuje niedostępnego katalogu lokalną listą; nadal pozwala edytować inne pola przy zachowaniu istniejącej ikony i pomija niezmienioną ikonę w PATCH.
+V1 zmienia odpowiedź katalogu z `string[]` na obiekty `{ key, labelKey }`, więc wdrożenie backendu wymaga skoordynowania z web i mobile; starsze klienty odrzucą nowy format. Web używa odpowiedzi serwera jako listy wyboru i nie podstawia lokalnych opcji podczas ładowania ani błędu. Zapisy zachowują dokładny `key`; przy niedostępnym katalogu formularz nadal pozwala edytować inne pola i pomija niezmienioną ikonę w PATCH.
 
 ## Braki i kandydaci na API
 

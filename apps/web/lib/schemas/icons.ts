@@ -1,13 +1,26 @@
 import { z } from 'zod';
 
-export const iconCatalogSchema = z
-  .array(
-    z
+const iconCatalogEntrySchema = z
+  .object({
+    key: z
       .string()
       .min(1)
       .refine((key) => key.trim().length > 0),
-  )
-  .refine((keys) => new Set(keys).size === keys.length, 'Icon catalog contains duplicate keys.');
+    labelKey: z
+      .string()
+      .min(1)
+      .refine((key) => key.trim().length > 0),
+  })
+  .strict();
+
+export type IconCatalogEntry = z.infer<typeof iconCatalogEntrySchema>;
+
+export const iconCatalogSchema = z
+  .array(iconCatalogEntrySchema)
+  .refine(
+    (entries) => new Set(entries.map(({ key }) => key)).size === entries.length,
+    'Icon catalog contains duplicate keys.',
+  );
 
 export function createIconSelectionSchema(catalog?: string[], currentIcon?: string | null) {
   return z
