@@ -1,14 +1,19 @@
+import type { LucideIcon } from 'lucide-react';
 import {
-  Building2,
   Camera,
   Cpu,
   Fingerprint,
   Home as HomeIcon,
+  HousePlug,
+  Landmark,
   Lightbulb,
+  LockKeyhole,
   Map as MapIcon,
   Power,
   Smartphone,
 } from 'lucide-react';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { getDeviceIconComponent, getHomeIconComponent, getIconOption } from '@/lib/icons';
 import { createDeviceRequestSchema, updateDeviceRequestSchema } from '@/lib/schemas/devices';
@@ -16,9 +21,14 @@ import { createHomeRequestSchema, updateHomeRequestSchema } from '@/lib/schemas/
 import { deviceIconCatalog, homeIconCatalog } from '@/lib/schemas/icon-catalogs.fixture';
 import { createIconSelectionSchema, iconCatalogSchema } from '@/lib/schemas/icons';
 
+function renderGlyph(icon: LucideIcon) {
+  return renderToStaticMarkup(createElement(icon)).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+}
+
 describe('backend icon contract', () => {
   it.each([
-    ['business-outline', Building2],
+    ['home-outline', HousePlug],
+    ['business-outline', Landmark],
     ['map-outline', MapIcon],
   ])('renders Home key %s with its local glyph', (key, glyph) => {
     expect(getHomeIconComponent(key)).toBe(glyph);
@@ -26,6 +36,7 @@ describe('backend icon contract', () => {
 
   it.each([
     ['camera-outline', Camera],
+    ['lock-closed-outline', LockKeyhole],
     ['phone-portrait-outline', Smartphone],
     ['finger-print-outline', Fingerprint],
     ['power-outline', Power],
@@ -55,6 +66,16 @@ describe('backend icon contract', () => {
     const option = getIconOption(key, 'devices');
     expect(option.name).toBe(key);
     expect(option.label).not.toBe(key);
+  });
+
+  it('uses a unique glyph for every current Home catalog key', () => {
+    const glyphs = homeIconCatalog.map((key) => renderGlyph(getIconOption(key, 'homes').icon));
+    expect(new Set(glyphs).size).toBe(homeIconCatalog.length);
+  });
+
+  it('uses a unique glyph for every current Device catalog key', () => {
+    const glyphs = deviceIconCatalog.map((key) => renderGlyph(getIconOption(key, 'devices').icon));
+    expect(new Set(glyphs).size).toBe(deviceIconCatalog.length);
   });
 
   it('renders historical aliases while preserving their stored keys', () => {
