@@ -14,8 +14,10 @@ import { LocationPicker } from '@/components/homes/location-picker';
 import { FormDialog } from '@/components/patterns/form-dialog';
 import { IconPicker } from '@/components/ui/icon-picker';
 import { useUpdateHome } from '@/hooks/api/use-homes';
+import { useIconCatalog } from '@/hooks/api/use-icon-catalog';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import { HomeDto, UpdateHomeRequest, updateHomeRequestSchema } from '@/lib/schemas/homes';
+import { createIconSelectionSchema } from '@/lib/schemas/icons';
 
 interface EditHomeDialogProps {
   home: HomeDto | null;
@@ -28,9 +30,12 @@ type UpdateHomeFormInput = z.input<typeof updateHomeRequestSchema>;
 
 export function EditHomeDialog({ home, open, onOpenChange, onSuccess }: EditHomeDialogProps) {
   const { updateHome, isUpdating } = useUpdateHome(home?.id ?? '');
+  const catalog = useIconCatalog('homes', open);
+  const iconSchema = createIconSelectionSchema(catalog.icons, home?.icon ?? '');
+  const formSchema = updateHomeRequestSchema.extend({ icon: iconSchema });
 
-  const form = useForm<UpdateHomeFormInput>({
-    resolver: zodResolver(updateHomeRequestSchema),
+  const form = useForm<z.input<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
       icon: '',
@@ -41,7 +46,7 @@ export function EditHomeDialog({ home, open, onOpenChange, onSuccess }: EditHome
   });
 
   useEffect(() => {
-    if (home) {
+    if (open && home) {
       form.reset({
         name: home.name,
         icon: home.icon ?? '',
@@ -50,13 +55,16 @@ export function EditHomeDialog({ home, open, onOpenChange, onSuccess }: EditHome
         longitude: home.location?.longitude ?? undefined,
       });
     }
-  }, [home, form]);
+  }, [home, open, form]);
 
   async function onSubmit(values: UpdateHomeFormInput) {
     if (!home) return;
 
     try {
-      await updateHome(values as UpdateHomeRequest);
+      await updateHome({
+        ...values,
+        icon: values.icon && values.icon !== home.icon ? values.icon : undefined,
+      } as UpdateHomeRequest);
       toast.success('Home updated successfully!');
       onOpenChange(false);
       onSuccess?.();
@@ -86,7 +94,7 @@ export function EditHomeDialog({ home, open, onOpenChange, onSuccess }: EditHome
           <Button
             type="submit"
             form="edit-home-form"
-            disabled={isUpdating}
+            disabled={isUpdating || !iconSchema.safeParse(form.watch('icon')).success}
           >
             {isUpdating && <Spinner data-icon="inline-start" />}
             Save Changes
@@ -130,7 +138,10 @@ export function EditHomeDialog({ home, open, onOpenChange, onSuccess }: EditHome
               >
                 <FieldLabel htmlFor="edit-home-icon">Icon</FieldLabel>
                 <IconPicker
+                  resource="homes"
+                  catalog={catalog}
                   id="edit-home-icon"
+                  aria-invalid={fieldState.invalid}
                   value={field.value}
                   onChange={field.onChange}
                   disabled={isUpdating}

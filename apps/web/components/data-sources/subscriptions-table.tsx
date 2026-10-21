@@ -1,3 +1,4 @@
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { IconAction } from '@workspace/ui/icon-action';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
@@ -38,21 +39,32 @@ export function SubscriptionsTable({ items, isLoading, onDelete }: Subscriptions
                 </TableRow>
               ))
             : items.map((sub) => (
-                <TableRow key={sub.id}>
-                  <TableCell className="font-mono text-xs font-medium">{sub.topic}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
-                    {sub.createdAt ? formatDate(sub.createdAt) : '-'}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <IconAction
-                      label="Delete subscription"
-                      icon={Trash2}
-                      variant="ghost"
-                      className="text-destructive hover:text-destructive"
+                <ContextMenu key={sub.id}>
+                  <ContextMenuTrigger render={<TableRow />}>
+                    <TableCell className="font-mono text-xs font-medium">{sub.topic}</TableCell>
+                    <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
+                      {sub.createdAt ? formatDate(sub.createdAt) : '-'}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <IconAction
+                        label="Delete subscription"
+                        icon={Trash2}
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(sub)}
+                      />
+                    </TableCell>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuItem
+                      variant="destructive"
                       onClick={() => onDelete(sub)}
-                    />
-                  </TableCell>
-                </TableRow>
+                    >
+                      <Trash2 data-icon="inline-start" />
+                      Delete
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
               ))}
         </TableBody>
       </Table>

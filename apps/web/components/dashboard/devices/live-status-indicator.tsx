@@ -88,7 +88,7 @@ export function LiveStatusIndicator({ className, onRefreshData }: LiveStatusIndi
             <StatusBadge
               tone={tone}
               label={label}
-              indicator
+              indicator={tone === 'positive' || pulse}
               pulse={pulse}
               className="cursor-default select-none font-normal"
             />

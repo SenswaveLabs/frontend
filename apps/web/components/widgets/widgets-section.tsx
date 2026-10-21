@@ -4,6 +4,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@workspace/ui/
 import { Badge } from '@workspace/ui/badge';
 import { Button } from '@workspace/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@workspace/ui/dialog';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/field';
@@ -35,7 +36,7 @@ const compatibleWidgetTypes: Record<string, WidgetType[]> = {
 };
 
 function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () => void }) {
-  const { operations, isLoading } = useOperations(deviceId, 1, 100);
+  const { operations, isLoading, error, refresh } = useOperations(deviceId, 1, 100);
   const { createWidget, isCreating } = useCreateWidget(deviceId);
   const [operationId, setOperationId] = useState('');
   const [type, setType] = useState<WidgetType>('Button');
@@ -50,6 +51,19 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
   const selectedOperation = operations?.items.find((operation) => operation.id === operationId);
   const { operation, isLoading: isLoadingOperation } = useOperation(operationId || null);
   const availableTypes = selectedOperation ? (compatibleWidgetTypes[selectedOperation.type] ?? []) : [];
+  const operationItems = (operations?.items ?? []).map((item) => ({
+    value: item.id,
+    label: `${item.name} (${item.type})`,
+  }));
+  const actionValueItems =
+    operation?.type === 'Boolean'
+      ? [
+          { value: 'true', label: 'True' },
+          { value: 'false', label: 'False' },
+        ]
+      : operation?.type === 'Options'
+        ? operation.configuration.options.map((option) => ({ value: option.name, label: option.name }))
+        : [];
 
   const errorFor = (field: string) => fieldErrors[field];
   const radioOptions =
@@ -106,15 +120,59 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex min-h-32 items-center justify-center gap-2 text-muted-foreground">
+        <Spinner />
+        Loading operations...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle />
+        <AlertTitle>Could not load operations</AlertTitle>
+        <AlertDescription>Try again to choose an operation for this widget.</AlertDescription>
+        <AlertAction>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void refresh()}
+          >
+            Retry
+          </Button>
+        </AlertAction>
+      </Alert>
+    );
+  }
+
+  if (operations?.items.length === 0) {
+    return (
+      <Empty className="border border-dashed py-8">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Wrench />
+          </EmptyMedia>
+          <EmptyTitle>No operations yet</EmptyTitle>
+          <EmptyDescription>Add an operation in the section above before creating a widget.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-4">
-      <FieldGroup>
+    <div className="flex min-w-0 flex-col gap-4">
+      <FieldGroup className="min-w-0">
         <Field data-invalid={Boolean(errorFor('operationId'))}>
           <FieldLabel htmlFor="widget-operation">Operation</FieldLabel>
           <Select
+            items={operationItems}
             value={operationId}
             onValueChange={(nextOperationId) => {
               setOperationId(nextOperationId ?? '');
+              setValue('');
               const operation = operations?.items.find((item) => item.id === nextOperationId);
               const nextType = operation ? compatibleWidgetTypes[operation.type]?.[0] : undefined;
               if (nextType) setType(nextType);
@@ -126,12 +184,12 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {(operations?.items ?? []).map((operation) => (
+                {operationItems.map((operation) => (
                   <SelectItem
-                    key={operation.id}
-                    value={operation.id}
+                    key={operation.value}
+                    value={operation.value}
                   >
-                    {operation.name} ({operation.type})
+                    {operation.label}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -180,6 +238,7 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
             <FieldLabel htmlFor="widget-value">Action value</FieldLabel>
             {operation?.type === 'Boolean' || operation?.type === 'Options' ? (
               <Select
+                items={actionValueItems}
                 value={value}
                 onValueChange={(next) => setValue(next ?? '')}
                 disabled={isCreating}
@@ -192,21 +251,14 @@ function WidgetForm({ deviceId, onSuccess }: { deviceId: string; onSuccess: () =
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {operation.type === 'Boolean' ? (
-                      <>
-                        <SelectItem value="true">True</SelectItem>
-                        <SelectItem value="false">False</SelectItem>
-                      </>
-                    ) : (
-                      operation.configuration.options.map((option) => (
-                        <SelectItem
-                          key={option.name}
-                          value={option.name}
-                        >
-                          {option.name}
-                        </SelectItem>
-                      ))
-                    )}
+                    {actionValueItems.map((item) => (
+                      <SelectItem
+                        key={item.value}
+                        value={item.value}
+                      >
+                        {item.label}
+                      </SelectItem>
+                    ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>
@@ -412,9 +464,13 @@ function WidgetDetails({
               <span className="text-sm text-muted-foreground">Type</span>
               <Badge variant="secondary">{widget.type}</Badge>
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-sm text-muted-foreground">Enabled</span>
+            <Field
+              orientation="horizontal"
+              className="justify-between"
+            >
+              <FieldLabel htmlFor="widget-enabled">Enabled</FieldLabel>
               <Switch
+                id="widget-enabled"
                 checked={widget.enabled}
                 disabled={busy}
                 onCheckedChange={(enabled) =>
@@ -423,8 +479,8 @@ function WidgetDetails({
                   )
                 }
               />
-            </div>
-            <pre className="max-h-48 overflow-auto rounded-md bg-muted p-3 text-xs">
+            </Field>
+            <pre className="max-h-48 min-w-0 overflow-auto rounded-md bg-muted p-3 text-xs">
               {JSON.stringify(widget.configuration, null, 2)}
             </pre>
             <Button
@@ -456,7 +512,8 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
   const pageSize = 5;
   const { widgets, totalCount, isLoading, error, refresh, canManage } = useWidgets(deviceId, page, pageSize);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [selectedWidget, setSelectedWidget] = useState<WidgetV2 | null>(null);
+  const [selectedWidgetId, setSelectedWidgetId] = useState<string | null>(null);
+  const selectedWidget = widgets.find((widget) => widget.id === selectedWidgetId) ?? null;
 
   return (
     <TooltipProvider delay={300}>
@@ -566,44 +623,49 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
                 </TableHeader>
                 <TableBody>
                   {widgets.map((widget) => (
-                    <TableRow
-                      key={widget.id}
-                      className="h-12"
-                    >
-                      <TableCell className="font-medium">{widget.name}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{widget.type}</Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">{widget.operationName}</TableCell>
-                      <TableCell>
-                        {widget.enabled ? (
-                          <StatusBadge
-                            tone="positive"
-                            label="Active"
-                            indicator
-                          />
-                        ) : (
-                          <Badge variant="outline">Disabled</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => setSelectedWidget(widget)}
-                              >
-                                <Eye />
-                                <span className="sr-only">Widget details</span>
-                              </Button>
-                            }
-                          />
-                          <TooltipContent>Widget details</TooltipContent>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
+                    <ContextMenu key={widget.id}>
+                      <ContextMenuTrigger render={<TableRow className="h-12" />}>
+                        <TableCell className="font-medium">{widget.name}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary">{widget.type}</Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">{widget.operationName}</TableCell>
+                        <TableCell>
+                          {widget.enabled ? (
+                            <StatusBadge
+                              tone="positive"
+                              label="Active"
+                              indicator
+                            />
+                          ) : (
+                            <Badge variant="outline">Disabled</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => setSelectedWidgetId(widget.id)}
+                                >
+                                  <Eye />
+                                  <span className="sr-only">Widget details</span>
+                                </Button>
+                              }
+                            />
+                            <TooltipContent>Widget details</TooltipContent>
+                          </Tooltip>
+                        </TableCell>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem onClick={() => setSelectedWidgetId(widget.id)}>
+                          <Eye data-icon="inline-start" />
+                          Details
+                        </ContextMenuItem>
+                      </ContextMenuContent>
+                    </ContextMenu>
                   ))}
                 </TableBody>
               </Table>
@@ -645,8 +707,8 @@ export function WidgetsSection({ deviceId }: { deviceId: string }) {
       <WidgetDetails
         deviceId={deviceId}
         widget={selectedWidget}
-        open={Boolean(selectedWidget)}
-        onOpenChange={(open) => !open && setSelectedWidget(null)}
+        open={Boolean(selectedWidgetId)}
+        onOpenChange={(open) => !open && setSelectedWidgetId(null)}
         onDeleted={() => void refresh()}
       />
     </TooltipProvider>

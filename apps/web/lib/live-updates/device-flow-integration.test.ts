@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getLiveUpdateEffects } from '@/lib/live-updates/event-effects';
 import { parseLiveUpdateEvent } from '@/lib/live-updates/events';
-import { gridConfigurationSchema } from '@/lib/schemas/dashboards';
 import type { OperationDetails } from '@/lib/schemas/operations';
 import { validateWidgetForOperation } from '@/lib/schemas/widget-operation-validation';
 import type { CreateWidgetRequest } from '@/lib/schemas/widgets';
@@ -11,12 +10,11 @@ const mockIds = {
   device: '22222222-2222-4222-8222-222222222222',
   operation: '33333333-3333-4333-8333-333333333333',
   widget: '44444444-4444-4444-8444-444444444444',
-  dashboard: '55555555-5555-4555-8555-555555555555',
   dataSource: '66666666-6666-4666-8666-666666666666',
 };
 
 describe('Device feature end-to-end integration flow', () => {
-  it('completes Operation -> Widget -> Dashboard -> Action -> SignalR invalidation flow', () => {
+  it('validates an Operation-backed Widget and ignores dashboard runtime updates', () => {
     // 1. Operation definition
     const booleanOperation: OperationDetails = {
       id: mockIds.operation,
@@ -41,25 +39,7 @@ describe('Device feature end-to-end integration flow', () => {
     const validationResult = validateWidgetForOperation(createSwitchWidget, booleanOperation);
     expect(validationResult.success).toBe(true);
 
-    // 3. Grid placement validation
-    const gridConfig = {
-      rows: 4,
-      columns: 2,
-      positionedWidgets: [
-        {
-          widgetId: mockIds.widget,
-          row: 0,
-          column: 0,
-          rowSpan: 1,
-          columnSpan: 2,
-        },
-      ],
-    };
-
-    const parsedGrid = gridConfigurationSchema.safeParse(gridConfig);
-    expect(parsedGrid.success).toBe(true);
-
-    // 4. Simulate action and receiving SignalR update event
+    // Runtime events remain valid backend messages while the dashboard UI is suspended.
     const actionUpdateEvent = parseLiveUpdateEvent('widgetsActionUpdate', {
       deviceId: mockIds.device,
       items: [mockIds.widget],
@@ -68,30 +48,8 @@ describe('Device feature end-to-end integration flow', () => {
 
     if (!actionUpdateEvent) throw new Error('Event should parse.');
 
-    // 5. Effects route to SWR dashboard invalidation
     const effects = getLiveUpdateEffects(actionUpdateEvent, mockIds.home);
-    expect(effects).toEqual([
-      {
-        type: 'refresh-widget-actions',
-        deviceId: mockIds.device,
-        widgetIds: [mockIds.widget],
-      },
-    ]);
-  });
-
-  it('validates mobile single-column sorting preservation', () => {
-    const positioned = [
-      { widgetId: 'w2', row: 1, column: 0, rowSpan: 1, columnSpan: 1 },
-      { widgetId: 'w1', row: 0, column: 1, rowSpan: 1, columnSpan: 1 },
-      { widgetId: 'w3', row: 0, column: 0, rowSpan: 1, columnSpan: 1 },
-    ];
-
-    const sortedMobile = [...positioned].sort(
-      (left, right) =>
-        left.row - right.row || left.column - right.column || left.widgetId.localeCompare(right.widgetId),
-    );
-
-    expect(sortedMobile.map((p) => p.widgetId)).toEqual(['w3', 'w1', 'w2']);
+    expect(effects).toEqual([]);
   });
 
   it('verifies that data source disconnection and uninitialized state block widget actions', () => {

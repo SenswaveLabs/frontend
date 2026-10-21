@@ -16,8 +16,8 @@ import { DeleteHomeDialog } from '@/components/homes/delete-home-dialog';
 import { EditHomeDialog } from '@/components/homes/edit-home-dialog';
 import { DataTableFrame } from '@/components/patterns/data-table-frame';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
-import { getHomeIconComponent } from '@/components/ui/icon-picker';
 import { handleApiError } from '@/lib/api/handle-api-error';
+import { getHomeIconComponent } from '@/lib/icons';
 import type { HomeDto } from '@/lib/schemas/homes';
 
 interface HomesTableProps {
@@ -113,7 +113,7 @@ export function HomesTable({ items = [], isLoading, onRefresh }: HomesTableProps
                       <div className="flex items-center gap-2 truncate">
                         {(() => {
                           const IconComponent = getHomeIconComponent(home.icon);
-                          return <IconComponent className="size-4 shrink-0" />;
+                          return <IconComponent className="size-4 shrink-0 text-foreground" />;
                         })()}
                         <span className="truncate">{home.name}</span>
                         {home.id === currentHomeId && (
@@ -247,12 +247,12 @@ export function HomesTable({ items = [], isLoading, onRefresh }: HomesTableProps
                         ) : (
                           <CheckCircle2 data-icon="inline-start" />
                         )}
-                        Set as current
+                        Set current
                       </ContextMenuItem>
                     ) : (
                       <ContextMenuItem disabled>
                         <CheckCircle2 data-icon="inline-start" />
-                        Current Home
+                        Current
                       </ContextMenuItem>
                     )}
                     <ContextMenuItem onClick={() => router.push(`/homes/${home.id}`)}>

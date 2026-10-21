@@ -12,8 +12,9 @@ import {
   AlertDialogTitle,
 } from '@workspace/ui/alert-dialog';
 import { Badge } from '@workspace/ui/badge';
-import { Button } from '@workspace/ui/button';
+import { Button, buttonVariants } from '@workspace/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@workspace/ui/context-menu';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@workspace/ui/dialog';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Field, FieldGroup, FieldLabel } from '@workspace/ui/field';
@@ -24,13 +25,24 @@ import { Spinner } from '@workspace/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@workspace/ui/tooltip';
 import { AlertCircle, Pencil, Plus, Users, UserX } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useDeviceSharingMutations, useDeviceSharings } from '@/hooks/api/use-device-sharings';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import type { DeviceSharing, DeviceSharingType } from '@/lib/schemas/device-sharings';
 
-export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isOwner: boolean }) {
+export function DeviceSharingCard({
+  deviceId,
+  homeId,
+  isOwner,
+  canInviteHomeMembers,
+}: {
+  deviceId: string;
+  homeId: string;
+  isOwner: boolean;
+  canInviteHomeMembers: boolean;
+}) {
   const { sharings, isLoading, error, refresh } = useDeviceSharings(deviceId, isOwner);
   const { setSharing, deleteSharing, isSaving } = useDeviceSharingMutations(deviceId);
   const [isOpen, setIsOpen] = useState(false);
@@ -85,14 +97,17 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
         <CardHeader>
           <CardTitle>Device Sharing</CardTitle>
           <CardAction>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleOpenCreate}
-            >
-              <Plus data-icon="inline-start" />
-              Set Access
-            </Button>
+            {(isLoading || sharings.length > 0) && !error ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleOpenCreate}
+                disabled={isLoading}
+              >
+                <Plus data-icon="inline-start" />
+                Set Access
+              </Button>
+            ) : null}
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -147,19 +162,23 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
                 <EmptyMedia variant="icon">
                   <Users />
                 </EmptyMedia>
-                <EmptyTitle>No device overrides</EmptyTitle>
-                <EmptyDescription>Home permissions apply until an override is added.</EmptyDescription>
+                <EmptyTitle>No home members yet</EmptyTitle>
+                <EmptyDescription>
+                  {canInviteHomeMembers
+                    ? 'Invite someone to this home before setting device access.'
+                    : 'Ask the home owner to invite a member before setting device access.'}
+                </EmptyDescription>
               </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleOpenCreate}
-                >
-                  <Plus data-icon="inline-start" />
-                  Set Access
-                </Button>
-              </EmptyContent>
+              {canInviteHomeMembers ? (
+                <EmptyContent>
+                  <Link
+                    href={`/homes/${homeId}`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Manage Home Sharing
+                  </Link>
+                </EmptyContent>
+              ) : null}
             </Empty>
           ) : (
             <div className="rounded-md border">
@@ -173,55 +192,70 @@ export function DeviceSharingCard({ deviceId, isOwner }: { deviceId: string; isO
                 </TableHeader>
                 <TableBody>
                   {sharings.map((sharing) => (
-                    <TableRow
-                      key={sharing.sharingId ?? sharing.friendEmail}
-                      className="h-12"
-                    >
-                      <TableCell className="font-medium">{sharing.friendEmail}</TableCell>
-                      <TableCell>
-                        <Badge variant={sharing.sharingType === 'Manage' ? 'secondary' : 'outline'}>
-                          {sharing.sharingType}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => handleOpenEdit(sharing)}
-                                >
-                                  <Pencil />
-                                  <span className="sr-only">Edit access</span>
-                                </Button>
-                              }
-                            />
-                            <TooltipContent>Edit access override</TooltipContent>
-                          </Tooltip>
-
-                          {sharing.sharingId && (
+                    <ContextMenu key={sharing.sharingId ?? sharing.friendEmail}>
+                      <ContextMenuTrigger render={<TableRow className="h-12" />}>
+                        <TableCell className="font-medium">{sharing.friendEmail}</TableCell>
+                        <TableCell>
+                          <Badge variant={sharing.sharingType === 'Manage' ? 'secondary' : 'outline'}>
+                            {sharing.sharingType}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
                             <Tooltip>
                               <TooltipTrigger
                                 render={
                                   <Button
                                     size="icon"
                                     variant="ghost"
-                                    disabled={isSaving}
-                                    onClick={() => setTargetRevoke(sharing)}
+                                    onClick={() => handleOpenEdit(sharing)}
                                   >
-                                    <UserX className="text-destructive" />
-                                    <span className="sr-only">Remove override</span>
+                                    <Pencil />
+                                    <span className="sr-only">Edit access</span>
                                   </Button>
                                 }
                               />
-                              <TooltipContent>Remove override</TooltipContent>
+                              <TooltipContent>Edit access override</TooltipContent>
                             </Tooltip>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
+
+                            {sharing.sharingId && (
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      disabled={isSaving}
+                                      onClick={() => setTargetRevoke(sharing)}
+                                    >
+                                      <UserX className="text-destructive" />
+                                      <span className="sr-only">Remove override</span>
+                                    </Button>
+                                  }
+                                />
+                                <TooltipContent>Remove override</TooltipContent>
+                              </Tooltip>
+                            )}
+                          </div>
+                        </TableCell>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem onClick={() => handleOpenEdit(sharing)}>
+                          <Pencil data-icon="inline-start" />
+                          Edit
+                        </ContextMenuItem>
+                        {sharing.sharingId && (
+                          <ContextMenuItem
+                            variant="destructive"
+                            disabled={isSaving}
+                            onClick={() => setTargetRevoke(sharing)}
+                          >
+                            <UserX data-icon="inline-start" />
+                            Remove
+                          </ContextMenuItem>
+                        )}
+                      </ContextMenuContent>
+                    </ContextMenu>
                   ))}
                 </TableBody>
               </Table>

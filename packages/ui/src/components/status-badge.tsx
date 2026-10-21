@@ -35,7 +35,11 @@ function StatusBadge({
       {indicator ? (
         <span
           aria-hidden="true"
-          className={cn('size-1.5 rounded-full bg-current', pulse && 'animate-pulse')}
+          className={cn(
+            'rounded-full',
+            tone === 'positive' ? 'size-1.5 bg-positive' : 'size-1.5 bg-current',
+            pulse && 'motion-safe:animate-pulse',
+          )}
         />
       ) : null}
       {label}
