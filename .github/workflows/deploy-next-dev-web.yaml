@@ -138,3 +138,14 @@ jobs:
           done
 
           git push origin main
+
+  notify-discord:
+    if: always()
+    needs: [validate, build, update-infra]
+    permissions:
+      actions: read
+    uses: ./.github/workflows/notify-discord.yaml
+    with:
+      result: ${{ contains(needs.*.result, 'cancelled') && 'cancelled' || contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'success') && 'success' || 'skipped' }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
