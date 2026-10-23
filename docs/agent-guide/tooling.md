@@ -5,7 +5,7 @@
 The environment provides the Node version defined in `.nvmrc`:
 
 ```text
-26.5.0
+26.12.1
 ```
 
 Do not run `source ~/.nvm/nvm.sh` or `nvm use` before running `pnpm` and other Node commands. The required Node version and `pnpm` are already available directly in the environment PATH.
