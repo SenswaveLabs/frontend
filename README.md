@@ -136,6 +136,8 @@ MCP configuration locations differ between Codex, Claude Code, Antigravity, and 
 
 ## Shared UI components
 
+The shared package keeps shadcn's base stylesheet in `packages/ui/src/styles/shadcn.css` so application installs do not include the CLI and its server dependencies. Keep this stylesheet's upstream version and MIT notice when updating it; the CLI remains available through `pnpm dlx`.
+
 Search `packages/ui` before creating a new UI primitive. Add missing shadcn/ui components to the shared package from the repository root:
 
 ```bash
