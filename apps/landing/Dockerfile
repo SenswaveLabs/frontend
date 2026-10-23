@@ -2,14 +2,14 @@
 
 FROM ghcr.io/pnpm/pnpm:11.11.0 AS build
 
-RUN pnpm runtime set node 26.5.0 -g
+RUN pnpm runtime set node 26.12.1 -g
 WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
 
 RUN pnpm exec turbo run build --filter=landing
 
-FROM node:26.5.0-slim AS runtime
+FROM node:26.12.1-slim AS runtime
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3001
