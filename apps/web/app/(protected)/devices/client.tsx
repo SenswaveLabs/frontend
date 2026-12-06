@@ -19,7 +19,9 @@ export function DevicesClient() {
   const { homes } = useHomes({ page: 1, size: 100 });
   const allHomes = homes?.items ?? [];
 
-  const [selectedHomeId, setSelectedHomeId] = useState<string | null>(currentHomeId ?? null);
+  // The devices API lists one home per request, so a home is always selected.
+  const [pickedHomeId, setPickedHomeId] = useState<string | null>(null);
+  const selectedHomeId = pickedHomeId ?? currentHomeId ?? allHomes[0]?.id ?? null;
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -33,20 +35,17 @@ export function DevicesClient() {
   }, [selectedHomeId, activeHomeDetails, allHomes]);
 
   const activeRooms = activeHomeDetails?.rooms ?? activeHome?.rooms ?? [];
-  const isAllHomes = selectedHomeId === null;
 
   const { devices, isLoading, error, refresh } = useDevices({
-    homeId: isAllHomes ? null : selectedHomeId,
+    homeId: selectedHomeId,
     page,
     size: pageSize,
-    roomId: isAllHomes ? null : selectedRoomId,
+    roomId: selectedRoomId,
   });
 
   const hasNoDataSource = activeHome ? !activeHome.dataSource?.id : false;
-  const manageableHomes = allHomes.filter((home) => home.canManage);
   const canCreate = devices?.canCreate ?? false;
-  const hasCreatableHome = manageableHomes.some((home) => home.dataSource?.id);
-  const isCreateDisabled = !canCreate || hasNoDataSource || (isAllHomes && !hasCreatableHome);
+  const isCreateDisabled = !selectedHomeId || !canCreate || hasNoDataSource;
   const items = devices?.items ?? [];
 
   return (
@@ -58,9 +57,9 @@ export function DevicesClient() {
           <>
             {allHomes.length > 0 && (
               <Select
-                value={selectedHomeId ?? 'all'}
+                value={selectedHomeId ?? ''}
                 onValueChange={(val) => {
-                  setSelectedHomeId(val === 'all' ? null : val);
+                  setPickedHomeId(val || null);
                   setSelectedRoomId(null);
                   setPage(1);
                 }}
@@ -69,17 +68,12 @@ export function DevicesClient() {
                   size="sm"
                   className="w-36"
                 >
-                  <SelectValue placeholder="All Homes">
-                    {(val) => {
-                      if (!val || val === 'all') return 'All Homes';
-                      const found = allHomes.find((h) => h.id === val);
-                      return found ? found.name : 'All Homes';
-                    }}
+                  <SelectValue placeholder="Select home">
+                    {(val) => allHomes.find((h) => h.id === val)?.name ?? 'Select home'}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value="all">All Homes</SelectItem>
                     {allHomes.map((h) => (
                       <SelectItem
                         key={h.id}
@@ -93,7 +87,7 @@ export function DevicesClient() {
               </Select>
             )}
 
-            {!isAllHomes && activeRooms.length > 0 && (
+            {activeRooms.length > 0 && (
               <Select
                 value={selectedRoomId ?? 'all'}
                 onValueChange={(val) => {
@@ -170,7 +164,6 @@ export function DevicesClient() {
         <DevicesTable
           items={items}
           isLoading={isLoading}
-          showHomeColumn={isAllHomes}
           onRefresh={refresh}
         />
       )}

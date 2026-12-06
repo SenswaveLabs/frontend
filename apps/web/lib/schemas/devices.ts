@@ -1,4 +1,11 @@
 import { z } from 'zod';
+import {
+  listPermissionsSchema,
+  managementPermissionsSchema,
+  resourcePermissionsSchema,
+  toManagementFlags,
+  toResourceFlags,
+} from './permissions';
 
 const FORBIDDEN_DEVICE_NAME_CHARS_REGEX = /[:;'"`]/;
 
@@ -29,44 +36,44 @@ export const deviceListHomeSchema = z.object({
   icon: z.string(),
 });
 
-export const deviceListItemSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  icon: z.string(),
-  createdAtUtc: z.string(),
-  updatedAtUtc: z.string(),
-  // API v2 added this field for dashboard runtimes. Until every deployed API
-  // provides it, the secure default keeps controls disabled.
-  canAct: z.boolean().default(false),
-  canManage: z.boolean(),
-  isOwner: z.boolean(),
-  room: deviceRoomSchema.nullable(),
-  home: deviceListHomeSchema,
-});
+export const deviceListItemSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    icon: z.string(),
+    createdAtUtc: z.string(),
+    updatedAtUtc: z.string(),
+    permissions: managementPermissionsSchema,
+    room: deviceRoomSchema.nullable(),
+    home: deviceListHomeSchema,
+  })
+  // The device list does not grant acting; controls stay disabled here.
+  .transform(({ permissions, ...item }) => ({ ...item, canAct: false, ...toManagementFlags(permissions) }));
 
-export const getDevicesResponseSchema = z.object({
-  items: z.array(deviceListItemSchema),
-  page: z.number(),
-  pageSize: z.number(),
-  totalCount: z.number(),
-  canCreate: z.boolean(),
-});
+export const getDevicesResponseSchema = z
+  .object({
+    items: z.array(deviceListItemSchema),
+    page: z.number(),
+    pageSize: z.number(),
+    totalCount: z.number(),
+    permissions: listPermissionsSchema,
+  })
+  .transform(({ permissions, ...response }) => ({ ...response, canCreate: permissions.creates }));
 
-export const deviceDetailsSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  icon: z.string(),
-  room: deviceRoomSchema.nullable(),
-  home: deviceListHomeSchema.extend({
-    isOwner: z.boolean(),
-    canManage: z.boolean(),
-  }),
-  createdAtUtc: z.string(),
-  updatedAtUtc: z.string(),
-  canAct: z.boolean().default(false),
-  canManage: z.boolean(),
-  isOwner: z.boolean(),
-});
+export const deviceDetailsSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    icon: z.string(),
+    room: deviceRoomSchema.nullable(),
+    home: deviceListHomeSchema
+      .extend({ permissions: managementPermissionsSchema })
+      .transform(({ permissions, ...home }) => ({ ...home, ...toManagementFlags(permissions) })),
+    createdAtUtc: z.string(),
+    updatedAtUtc: z.string(),
+    permissions: resourcePermissionsSchema,
+  })
+  .transform(({ permissions, ...device }) => ({ ...device, ...toResourceFlags(permissions) }));
 
 export const createDeviceRequestSchema = z.object({
   homeId: z.string().min(1, 'Home ID is required.'),

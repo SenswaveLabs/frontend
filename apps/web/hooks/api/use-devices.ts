@@ -36,7 +36,8 @@ export function useDevices({ homeId, page = 1, size = 10, roomId }: UseDevicesOp
   queryParams.set('size', size.toString());
   if (roomId) queryParams.set('roomId', roomId);
 
-  const url = isAuthenticated ? `/api/v1/devices?${queryParams.toString()}` : null;
+  // The devices API requires a home; without one there is nothing to fetch.
+  const url = isAuthenticated && homeId ? `/api/v1/devices?${queryParams.toString()}` : null;
 
   const { data, error, mutate } = useSWR<GetDevicesResponse, ApiError>(
     url,
@@ -48,7 +49,7 @@ export function useDevices({ homeId, page = 1, size = 10, roomId }: UseDevicesOp
     },
   );
 
-  const isPending = data === undefined && error === undefined;
+  const isPending = url !== null && data === undefined && error === undefined;
 
   return {
     devices: data,

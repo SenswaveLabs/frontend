@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ClientStatus, mapBackendStateToClientStatus } from './data-sources';
 
+import { managementPermissionsSchema } from './permissions';
 import { roomDtoSchema } from './rooms';
 
 export const locationDtoSchema = z.object({
@@ -22,8 +23,10 @@ export const homeDtoSchema = z
     id: z.string(),
     name: z.string(),
     icon: z.string().nullable().optional(),
-    isOwner: z.boolean().default(false),
+    // `GET v1/homes/{id}` sends flat flags, `GET v2/homes` sends a permissions object.
+    isOwner: z.boolean().optional(),
     canManage: z.boolean().optional(),
+    permissions: managementPermissionsSchema.optional(),
     dataSource: homeDataSourceDtoSchema.nullable().optional(),
     location: locationDtoSchema.nullable().optional(),
     rooms: z.array(roomDtoSchema).nullable().optional(),
@@ -32,8 +35,8 @@ export const homeDtoSchema = z
     id: data.id,
     name: data.name,
     icon: data.icon ?? null,
-    isOwner: data.isOwner ?? false,
-    canManage: data.canManage ?? data.isOwner ?? false,
+    isOwner: data.permissions?.owns ?? data.isOwner ?? false,
+    canManage: data.permissions?.manages ?? data.canManage ?? data.isOwner ?? false,
     dataSource: data.dataSource
       ? {
           id: data.dataSource.id,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { listPermissionsSchema, resourcePermissionsSchema, toResourceFlags } from './permissions';
 
 export const deviceTileConfigurationSchema = z
   .object({
@@ -56,29 +57,40 @@ export const devicePresenceSchema = z.object({
   lastSeenAtUtc: z.string().nullable().optional(),
 });
 
-export const dashboardDeviceItemSchema = z.object({
+export const dashboardDeviceHomeSchema = z.object({
   id: z.string(),
-  homeId: z.string(),
-  homeName: z.string().default(''),
-  roomId: z.string().nullable().optional(),
-  name: z.string(),
-  icon: z.string().nullable().optional().default('bulb-outline'),
-  tile: deviceTileSchema,
-  presence: devicePresenceSchema,
-  createdAtUtc: z.string(),
-  updatedAtUtc: z.string(),
-  canAct: z.boolean().default(false),
-  canManage: z.boolean().default(false),
-  isOwner: z.boolean().default(false),
+  name: z.string().default(''),
 });
 
-export const dashboardDevicesResponseSchema = z.object({
-  items: z.array(dashboardDeviceItemSchema),
-  page: z.number().default(1),
-  pageSize: z.number().default(24),
-  totalCount: z.number().default(0),
-  canCreate: z.boolean().default(false),
-});
+export const dashboardDeviceItemSchema = z
+  .object({
+    id: z.string(),
+    home: dashboardDeviceHomeSchema,
+    roomId: z.string().nullable().optional(),
+    name: z.string(),
+    icon: z.string().nullable().optional().default('bulb-outline'),
+    tile: deviceTileSchema,
+    presence: devicePresenceSchema,
+    createdAtUtc: z.string(),
+    updatedAtUtc: z.string(),
+    permissions: resourcePermissionsSchema.default({ acts: false, manages: false, owns: false }),
+  })
+  .transform(({ home, permissions, ...device }) => ({
+    ...device,
+    homeId: home.id,
+    homeName: home.name,
+    ...toResourceFlags(permissions),
+  }));
+
+export const dashboardDevicesResponseSchema = z
+  .object({
+    items: z.array(dashboardDeviceItemSchema),
+    page: z.number().default(1),
+    pageSize: z.number().default(24),
+    totalCount: z.number().default(0),
+    permissions: listPermissionsSchema.default({ creates: false }),
+  })
+  .transform(({ permissions, ...response }) => ({ ...response, canCreate: permissions.creates }));
 
 export const deviceTileActionRequestSchema = z.object({
   value: z.union([z.boolean(), z.number(), z.string(), z.record(z.string(), z.unknown())]),
