@@ -14,11 +14,20 @@ describe('Widgets v2 contract', () => {
         page: 1,
         pageSize: 20,
         totalCount: 0,
-        canAct: false,
-        canManage: false,
-        isOwner: false,
+        permissions: { acts: false, manages: false, owns: false },
       }).success,
     ).toBe(true);
+  });
+
+  it('maps the permissions object to resource flags', () => {
+    const parsed = widgetsV2ResponseSchema.parse({
+      items: [],
+      page: 1,
+      pageSize: 20,
+      totalCount: 0,
+      permissions: { acts: true, manages: false, owns: false },
+    });
+    expect(parsed).toMatchObject({ canAct: true, canManage: false, isOwner: false });
   });
 
   it('requires pagination and effective permissions', () => {
@@ -39,8 +48,6 @@ describe('Widgets v2 contract', () => {
         page: 1,
         pageSize: 20,
         totalCount: 1,
-        canAct: true,
-        canManage: true,
       }).success,
     ).toBe(false);
   });
