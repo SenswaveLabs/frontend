@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { resourcePermissionsSchema, toResourceFlags } from '@/lib/schemas/permissions';
 
 export const widgetTypeSchema = z.enum(['Button', 'Display', 'Switch', 'Radio', 'Slider', 'Color', 'TimeSeriesGraph']);
 export const widgetNameSchema = z.string().trim().min(3, 'Widget name must be at least 3 characters long.').max(64);
@@ -91,15 +92,15 @@ export const widgetV2Schema = z.object({
   configuration: widgetConfigurationSchema,
 });
 
-export const widgetsV2ResponseSchema = z.object({
-  items: z.array(widgetV2Schema),
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1),
-  totalCount: z.number().int().min(0),
-  canAct: z.boolean(),
-  canManage: z.boolean(),
-  isOwner: z.boolean(),
-});
+export const widgetsV2ResponseSchema = z
+  .object({
+    items: z.array(widgetV2Schema),
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1),
+    totalCount: z.number().int().min(0),
+    permissions: resourcePermissionsSchema,
+  })
+  .transform(({ permissions, ...response }) => ({ ...response, ...toResourceFlags(permissions) }));
 
 export const widgetDetailsSchema = z.object({
   id: z.string().uuid(),
