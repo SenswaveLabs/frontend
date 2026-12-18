@@ -6,8 +6,8 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { toast } from 'sonner';
 import { mutate as globalMutate } from 'swr';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
-import { refreshDashboardDetails, refreshDeviceDashboards } from '@/hooks/api/use-dashboards';
 import { refreshDeviceSharings } from '@/hooks/api/use-device-sharings';
+import { refreshIconCatalogs } from '@/hooks/api/use-icon-catalog';
 import { refreshDeviceOperations, refreshOperationDetails } from '@/hooks/api/use-operations';
 import { refreshDeviceWidgets, refreshWidgetDetails } from '@/hooks/api/use-widgets';
 import { config } from '@/lib/config';
@@ -152,6 +152,7 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
   const refreshHomesRestCaches = useCallback(async () => {
     await Promise.all([
       globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v2/homes')),
+      refreshIconCatalogs(),
       currentHomeRef.current?.id ? refreshCurrentHomeRef.current() : Promise.resolve(),
     ]);
   }, []);
@@ -176,6 +177,7 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
 
     const refreshOnResume = () => {
       void refreshDataSourceRestCaches();
+      void refreshIconCatalogs();
     };
     const refreshWhenVisible = () => {
       if (document.visibilityState === 'visible') refreshOnResume();
@@ -432,6 +434,9 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
                   key === `/api/v2/devices/${effect.deviceId}`),
             );
             break;
+          case 'refresh-device-details':
+            void globalMutate(`/api/v2/devices/${effect.deviceId}`);
+            break;
           case 'discard-device-cache':
             void globalMutate(`/api/v2/devices/${effect.deviceId}`, undefined, { revalidate: false });
             break;
@@ -446,13 +451,6 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
             break;
           case 'refresh-widget-details':
             refreshWidgetDetails(effect.widgetId, effect.discard);
-            break;
-          case 'refresh-dashboards':
-          case 'refresh-widget-actions':
-            refreshDeviceDashboards(effect.deviceId);
-            break;
-          case 'refresh-dashboard-details':
-            refreshDashboardDetails(effect.dashboardId, effect.discard);
             break;
           case 'refresh-device-sharings':
             refreshDeviceSharings(effect.deviceId);

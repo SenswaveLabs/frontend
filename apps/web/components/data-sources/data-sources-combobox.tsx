@@ -3,7 +3,7 @@
 import { Button } from '@workspace/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@workspace/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@workspace/ui/popover';
-import { Check, ChevronsUpDown, Database } from 'lucide-react';
+import { ChevronsUpDown, Database } from 'lucide-react';
 import { useState } from 'react';
 import { useDataSources } from '@/hooks/api/use-data-sources';
 
@@ -76,25 +76,25 @@ export function DataSourcesCombobox({
               <CommandGroup>
                 <CommandItem
                   value="none-selected"
+                  data-checked={!value}
                   onSelect={() => {
                     onValueChange(null);
                     setOpen(false);
                   }}
                 >
                   <span className="text-muted-foreground">None (No Data Source)</span>
-                  {value === null || value === '' ? <Check className="ml-auto size-4" /> : null}
                 </CommandItem>
                 {items.map((item) => (
                   <CommandItem
                     key={item.id}
                     value={`${item.name} ${item.id}`}
+                    data-checked={item.id === value}
                     onSelect={() => {
                       onValueChange(item.id === value ? null : item.id);
                       setOpen(false);
                     }}
                   >
                     <span className="truncate">{item.name}</span>
-                    {item.id === value ? <Check className="ml-auto size-4" /> : null}
                   </CommandItem>
                 ))}
               </CommandGroup>

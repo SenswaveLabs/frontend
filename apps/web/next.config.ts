@@ -1,7 +1,13 @@
 import type { NextConfig } from 'next';
+import path from 'node:path';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  outputFileTracingRoot: path.resolve(import.meta.dirname, '../..'),
+  productionBrowserSourceMaps: true,
+  experimental: {
+    serverSourceMaps: true,
+  },
   transpilePackages: [
     '@workspace/ui',
     '@workspace/types',
@@ -10,7 +16,15 @@ const nextConfig: NextConfig = {
     '@workspace/components',
   ],
   async rewrites() {
-    const backendUrl = process.env.BACKEND_API_URL || 'https://api-dev.senswave.net';
+    if (process.env.NODE_ENV !== 'development') {
+      return [];
+    }
+
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');
+    if (!backendUrl) {
+      return [];
+    }
+
     return [
       {
         source: '/api/:path*',

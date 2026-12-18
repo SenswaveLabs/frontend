@@ -11,15 +11,13 @@ export type LiveUpdateEffect =
   | { type: 'refresh-subscription'; homeId: string }
   | { type: 'revoke-home-access'; homeId: string }
   | { type: 'refresh-device-metadata'; deviceId: string }
+  | { type: 'refresh-device-details'; deviceId: string }
   | { type: 'discard-device-cache'; deviceId: string }
   | { type: 'refresh-operations'; deviceId: string }
   | { type: 'refresh-operation-details'; operationId: string; discard: boolean }
   | { type: 'refresh-widgets'; deviceId: string }
   | { type: 'refresh-widget-details'; widgetId: string; discard: boolean }
-  | { type: 'refresh-dashboards'; deviceId: string }
-  | { type: 'refresh-dashboard-details'; dashboardId: string; discard: boolean }
   | { type: 'refresh-device-sharings'; deviceId: string }
-  | { type: 'refresh-widget-actions'; deviceId: string; widgetIds: string[] }
   | { type: 'refresh-data-source-list' }
   | { type: 'discard-data-source-cache'; dataSourceId: string }
   | { type: 'refresh-data-source-details'; dataSourceId: string }
@@ -85,7 +83,6 @@ export function getLiveUpdateEffects(event: LiveUpdateEvent, currentHomeId: stri
           : []),
         { type: 'refresh-device-metadata', deviceId: event.deviceId },
         { type: 'refresh-widgets', deviceId: event.deviceId },
-        { type: 'refresh-dashboards', deviceId: event.deviceId },
       ];
     case 'deviceWidgetsConfigurationUpdate':
       return [
@@ -93,32 +90,24 @@ export function getLiveUpdateEffects(event: LiveUpdateEvent, currentHomeId: stri
         ...(event.widgetId
           ? [{ type: 'refresh-widget-details' as const, widgetId: event.widgetId, discard: event.change === 'Deleted' }]
           : []),
-        { type: 'refresh-dashboards', deviceId: event.deviceId },
       ];
     case 'deviceDashboardsConfigurationUpdate':
-      return [
-        { type: 'refresh-dashboards', deviceId: event.deviceId },
-        ...(event.dashboardId
-          ? [
-              {
-                type: 'refresh-dashboard-details' as const,
-                dashboardId: event.dashboardId,
-                discard: event.change === 'Deleted',
-              },
-            ]
-          : []),
-        { type: 'refresh-widgets', deviceId: event.deviceId },
-      ];
+      return [{ type: 'refresh-widgets', deviceId: event.deviceId }];
     case 'devicePermissionsUpdate':
       return [
         { type: 'refresh-device-metadata', deviceId: event.deviceId },
         { type: 'refresh-device-sharings', deviceId: event.deviceId },
         { type: 'refresh-operations', deviceId: event.deviceId },
         { type: 'refresh-widgets', deviceId: event.deviceId },
-        { type: 'refresh-dashboards', deviceId: event.deviceId },
       ];
     case 'widgetsActionUpdate':
-      return [{ type: 'refresh-widget-actions', deviceId: event.deviceId, widgetIds: event.items }];
+      return [];
+    case 'deviceTileActionUpdate':
+    case 'devicePresenceUpdate':
+      return [
+        ...(currentHomeId ? [{ type: 'refresh-devices' as const, homeId: currentHomeId }] : []),
+        { type: 'refresh-device-details', deviceId: event.deviceId },
+      ];
     case 'dataSourcesTopologyUpdate':
       return event.change === 'Deleted'
         ? [

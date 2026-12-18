@@ -16,11 +16,7 @@ export const deviceNameSchema = z
       ),
   );
 
-export const deviceIconSchema = z
-  .string()
-  .max(128, 'Icon name must be at most 128 characters long.')
-  .optional()
-  .default('bulb-outline');
+export const deviceIconSchema = z.string().max(128, 'Icon name must be at most 128 characters long.');
 
 export const deviceRoomSchema = z.object({
   id: z.string(),
@@ -76,12 +72,12 @@ export const createDeviceRequestSchema = z.object({
   homeId: z.string().min(1, 'Home ID is required.'),
   roomId: z.string().nullable().optional(),
   name: deviceNameSchema,
-  icon: deviceIconSchema,
+  icon: deviceIconSchema.min(1, 'Icon is required.').default('bulb-outline'),
 });
 
 export const updateDeviceRequestSchema = z.object({
   name: deviceNameSchema.optional(),
-  icon: deviceIconSchema.optional(),
+  icon: deviceIconSchema.nullable().optional(),
   roomId: z.string().nullable().optional(),
 });
 

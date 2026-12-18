@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Senswave serves people who build and operate DIY smart-home devices. The primary user needs to connect device infrastructure, organize devices into homes and rooms, observe live state, execute supported operations, and assemble operational dashboards. Owners and managers also administer sharing and permissions; display-only members need a clear read-only experience.
+Senswave serves people who build and operate DIY smart-home devices. The primary user needs to connect device infrastructure, organize devices into homes and rooms, observe live state, and execute supported operations. Owners and managers also administer sharing and permissions; display-only members need a clear read-only experience.
 
 ## Product Purpose
 
@@ -16,16 +16,17 @@ Senswave provides one predictable place to configure and operate DIY smart-home 
 
 ## Positioning
 
-Senswave connects user-defined devices, MQTT-backed data sources and operations, and configurable dashboards in one permission-aware product interface rather than treating device setup, telemetry, control, and sharing as separate tools.
+Senswave connects user-defined devices, MQTT-backed data sources and operations, and a Home/Room overview in one permission-aware product interface.
 
 ## Operating Context
 
-Users move between overview and detail work: selecting a current home, organizing rooms and devices, checking live connectivity, configuring MQTT data sources and subscriptions, inspecting sessions and logs, defining device operations, arranging dashboard widgets, and managing access. The product is used on desktop for configuration-heavy work and on mobile for monitoring and routine control, in both light and dark environments.
+Users move between overview and detail work: selecting a current home, organizing rooms and devices, checking live connectivity, configuring MQTT data sources and subscriptions, inspecting sessions and logs, defining device operations and widgets, and managing access. The product is used on desktop for configuration-heavy work and on mobile for monitoring and routine control, in both light and dark environments.
 
 ## Capabilities and Constraints
 
 - Authentication includes sign-in, registration, email confirmation, and required legal consents.
-- The protected product includes homes, rooms, devices, data sources, subscriptions, sessions, operations, dashboards, widgets, settings, live updates, and sharing.
+- The protected product includes homes, rooms, devices, data sources, subscriptions, sessions, operations, widget definitions, settings, live updates, and sharing.
+- Device dashboards, grids, and widget runtime are withdrawn from the web while #27 is on hold. The Home/Room overview, tile values, presence, and tile controls remain available; saved backend/Mobile configurations are preserved.
 - Existing routes, English product copy, backend DTOs, Zod schemas, API request and response shapes, permission behavior, and data-fetching patterns are contractual and must remain compatible.
 - Home access distinguishes owner, manager, and display/member responsibilities; device sharing additionally supports action access. The backend remains the authorization boundary.
 - `apps/web` and `apps/landing` are independent applications. Shared primitives may live in `packages/ui`, while product-specific compositions remain in `apps/web`.

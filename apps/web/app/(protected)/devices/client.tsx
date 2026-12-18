@@ -1,14 +1,14 @@
 'use client';
 
 import { Alert, AlertDescription, AlertTitle } from '@workspace/ui/alert';
-import { Button, buttonVariants } from '@workspace/ui/button';
+import { Button } from '@workspace/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/select';
-import { AlertCircle, ExternalLink, Plus } from 'lucide-react';
-import Link from 'next/link';
+import { AlertCircle, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DataPagination } from '@/components/data-pagination';
 import { DeviceFormDialog } from '@/components/devices/device-form-dialog';
 import { DevicesTable } from '@/components/devices/devices-table';
+import { MissingDataSourceAlert } from '@/components/patterns/missing-data-source-alert';
 import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useDevices } from '@/hooks/api/use-devices';
@@ -142,23 +142,11 @@ export function DevicesClient() {
       />
 
       {hasNoDataSource && activeHome && (
-        <Alert className="border-warning-border bg-warning-surface text-warning-foreground">
-          <AlertCircle className="size-4" />
-          <AlertTitle>No Data Source Configured</AlertTitle>
-          <AlertDescription className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-1">
-            <span>
-              The home zone &ldquo;{activeHome.name}&rdquo; does not have a connected Data Source. You must configure a
-              Data Source before adding or controlling devices.
-            </span>
-            <Link
-              href={`/homes/${activeHome.id}`}
-              className={buttonVariants({ size: 'xs', variant: 'outline', className: 'shrink-0 bg-background/80' })}
-            >
-              <ExternalLink data-icon="inline-start" />
-              Configure Home
-            </Link>
-          </AlertDescription>
-        </Alert>
+        <MissingDataSourceAlert
+          homeId={activeHome.id}
+          homeName={activeHome.name}
+          canManageHome={Boolean(activeHome.canManage || activeHome.isOwner)}
+        />
       )}
 
       {error && (

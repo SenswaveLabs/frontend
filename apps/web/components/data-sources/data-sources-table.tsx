@@ -40,7 +40,7 @@ export function DataSourcesTable({ items = [], isLoading }: DataSourcesTableProp
     <TooltipProvider delay={300}>
       <DataTableFrame label="Data sources">
         <Table
-          density="compact"
+          density="comfortable"
           className="w-full table-fixed min-w-160"
         >
           <TableHeader>
