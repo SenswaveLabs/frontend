@@ -49,7 +49,7 @@ export function PresenceBadge({ presence, className }: PresenceBadgeProps) {
           <StatusBadge
             tone={tone}
             label={statusText}
-            indicator
+            indicator={tone === 'positive'}
             className={className}
           />
         }

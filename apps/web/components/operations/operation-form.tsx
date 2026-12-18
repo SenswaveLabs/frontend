@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@workspace/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@workspace/ui/card';
+import { DialogFooter } from '@workspace/ui/dialog';
 import {
   Field,
   FieldDescription,
@@ -258,7 +258,7 @@ function PrimitiveInput({
   onValueChange: (value: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-[8rem_1fr] gap-2">
+    <div className="grid min-w-0 grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-2">
       <Select
         value={kind}
         onValueChange={(nextKind) => {
@@ -267,8 +267,13 @@ function PrimitiveInput({
         }}
         disabled={disabled}
       >
-        <SelectTrigger aria-label="Value type">
-          <SelectValue />
+        <SelectTrigger
+          aria-label="Value type"
+          className="w-full"
+        >
+          <SelectValue>
+            {(selected) => (selected === 'boolean' ? 'Boolean' : selected === 'number' ? 'Number' : 'Text')}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -284,7 +289,10 @@ function PrimitiveInput({
           onValueChange={(nextValue) => onValueChange(String(nextValue))}
           disabled={disabled}
         >
-          <SelectTrigger aria-label="Boolean value">
+          <SelectTrigger
+            aria-label="Boolean value"
+            className="w-full"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -312,13 +320,11 @@ export function OperationForm({
   onSuccess,
   onCancel,
   onPendingChange,
-  showHeader = true,
 }: {
   deviceId: string;
   onSuccess: (operationId: string) => void;
   onCancel: () => void;
   onPendingChange?: (isPending: boolean) => void;
-  showHeader?: boolean;
 }) {
   const { createOperation, isCreating } = useCreateOperation();
   const form = useForm<OperationFormValues>({
@@ -369,389 +375,392 @@ export function OperationForm({
   };
 
   return (
-    <Card className={showHeader ? undefined : 'gap-4 border-0 py-0 shadow-none ring-0'}>
-      {showHeader && (
-        <CardHeader>
-          <CardTitle>Operation configuration</CardTitle>
-          <CardDescription>Define how MQTT payloads are read and written for this device function.</CardDescription>
-        </CardHeader>
-      )}
-      <CardContent className={showHeader ? undefined : 'px-0'}>
-        <form
-          id="operation-form"
-          onSubmit={form.handleSubmit(submit)}
+    <div className="flex min-w-0 flex-col gap-6">
+      <form
+        id="operation-form"
+        onSubmit={form.handleSubmit(submit)}
+      >
+        <FieldSet
+          className="min-w-0"
+          disabled={isCreating}
         >
-          <FieldSet disabled={isCreating}>
-            <FieldGroup>
-              <div className="grid gap-4 md:grid-cols-2">
-                <Controller
-                  name="name"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="operation-name">Name</FieldLabel>
-                      <Input
-                        {...field}
-                        id="operation-name"
-                        aria-invalid={fieldState.invalid}
-                        disabled={isCreating}
-                        placeholder="e.g. Set brightness"
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  )}
-                />
-                <Controller
-                  name="topic"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="operation-topic">MQTT topic</FieldLabel>
-                      <Input
-                        {...field}
-                        id="operation-topic"
-                        aria-invalid={fieldState.invalid}
-                        disabled={isCreating}
-                        placeholder="home/device/action"
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  )}
-                />
-              </div>
-
+          <FieldGroup className="min-w-0">
+            <div className="grid gap-4 md:grid-cols-2">
               <Controller
-                name="type"
+                name="name"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="operation-type">Type</FieldLabel>
-                    <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
+                    <FieldLabel htmlFor="operation-name">Name</FieldLabel>
+                    <Input
+                      {...field}
+                      id="operation-name"
+                      aria-invalid={fieldState.invalid}
                       disabled={isCreating}
-                    >
-                      <SelectTrigger
-                        id="operation-type"
-                        className="w-full"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {operationTypeSchema.options.map((operationType) => (
-                            <SelectItem
-                              key={operationType}
-                              value={operationType}
-                            >
-                              {operationType}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
+                      placeholder="e.g. Set brightness"
+                    />
                     <FieldError errors={[fieldState.error]} />
                   </Field>
                 )}
               />
+              <Controller
+                name="topic"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="operation-topic">MQTT topic</FieldLabel>
+                    <Input
+                      {...field}
+                      id="operation-topic"
+                      aria-invalid={fieldState.invalid}
+                      disabled={isCreating}
+                      placeholder="home/device/action"
+                    />
+                    <FieldError errors={[fieldState.error]} />
+                  </Field>
+                )}
+              />
+            </div>
 
-              <FieldSet>
-                <FieldLegend>Common configuration</FieldLegend>
-                <FieldGroup>
-                  <Controller
-                    name="saveOnUserAction"
-                    control={form.control}
-                    render={({ field }) => (
-                      <Field
-                        orientation="horizontal"
-                        data-disabled={isCreating}
-                      >
-                        <div className="flex flex-1 flex-col gap-1">
-                          <FieldLabel htmlFor="save-on-action">Save on user action</FieldLabel>
-                          <FieldDescription>
-                            Persist the value immediately when a user invokes the operation.
-                          </FieldDescription>
-                        </div>
-                        <Switch
-                          id="save-on-action"
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          disabled={isCreating}
-                        />
-                      </Field>
-                    )}
-                  />
-                  <Controller
-                    name="isJson"
-                    control={form.control}
-                    render={({ field }) => (
-                      <Field
-                        orientation="horizontal"
-                        data-disabled={isCreating}
-                      >
-                        <div className="flex flex-1 flex-col gap-1">
-                          <FieldLabel htmlFor="json-payload">JSON payload</FieldLabel>
-                          <FieldDescription>Read or write the value at a nested JSON path.</FieldDescription>
-                        </div>
-                        <Switch
-                          id="json-payload"
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          disabled={isCreating}
-                        />
-                      </Field>
-                    )}
-                  />
-                  {isJson && (
-                    <Field data-invalid={Boolean(form.formState.errors.jsonNames)}>
-                      <FieldLabel>JSON path</FieldLabel>
-                      <FieldDescription>Provide 1–5 segments, from the outermost key to the value.</FieldDescription>
-                      <div className="flex flex-col gap-2">
-                        {jsonPathFields.fields.map((pathField, index) => (
-                          <div
-                            key={pathField.id}
-                            className="flex gap-2"
+            <Controller
+              name="type"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="operation-type">Type</FieldLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isCreating}
+                  >
+                    <SelectTrigger
+                      id="operation-type"
+                      className="w-full"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {operationTypeSchema.options.map((operationType) => (
+                          <SelectItem
+                            key={operationType}
+                            value={operationType}
                           >
-                            <Input
-                              {...form.register(`jsonNames.${index}.value`)}
-                              aria-invalid={Boolean(form.formState.errors.jsonNames?.[index]?.value)}
-                              disabled={isCreating}
-                              placeholder={`Segment ${index + 1}`}
-                            />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon"
-                              disabled={isCreating || jsonPathFields.fields.length === 1}
-                              onClick={() => jsonPathFields.remove(index)}
-                            >
-                              <Trash2 />
-                              <span className="sr-only">Remove segment</span>
-                            </Button>
-                          </div>
+                            {operationType}
+                          </SelectItem>
                         ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  <FieldError errors={[fieldState.error]} />
+                </Field>
+              )}
+            />
+
+            <FieldSet className="min-w-0">
+              <FieldLegend>Common configuration</FieldLegend>
+              <FieldGroup className="min-w-0">
+                <Controller
+                  name="saveOnUserAction"
+                  control={form.control}
+                  render={({ field }) => (
+                    <Field
+                      orientation="horizontal"
+                      data-disabled={isCreating}
+                    >
+                      <div className="flex flex-1 flex-col gap-1">
+                        <FieldLabel htmlFor="save-on-action">Save on user action</FieldLabel>
+                        <FieldDescription>
+                          Persist the value immediately when a user invokes the operation.
+                        </FieldDescription>
                       </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isCreating || jsonPathFields.fields.length >= 5}
-                        onClick={() => jsonPathFields.append({ value: '' })}
-                      >
-                        <Plus data-icon="inline-start" /> Add segment
-                      </Button>
-                      <FieldError errors={[form.formState.errors.jsonNames]} />
+                      <Switch
+                        id="save-on-action"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        disabled={isCreating}
+                      />
                     </Field>
                   )}
-                </FieldGroup>
-              </FieldSet>
-
-              {type === 'Boolean' && (
-                <FieldSet>
-                  <FieldLegend>Boolean mapping</FieldLegend>
-                  <Controller
-                    name="booleanMode"
-                    control={form.control}
-                    render={({ field }) => (
-                      <Field>
-                        <FieldLabel htmlFor="boolean-mode">Mapping</FieldLabel>
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          disabled={isCreating}
-                        >
-                          <SelectTrigger
-                            id="boolean-mode"
-                            className="w-full"
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              <SelectItem value="default">Default (true / false)</SelectItem>
-                              <SelectItem value="inverse">Inverse (false / true)</SelectItem>
-                              <SelectItem value="custom">Custom values</SelectItem>
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                      </Field>
-                    )}
-                  />
-                  {booleanMode === 'custom' && (
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <Field data-invalid={Boolean(form.formState.errors.trueValue)}>
-                        <FieldLabel>Value representing true</FieldLabel>
-                        <PrimitiveInput
-                          kind={form.watch('trueKind')}
-                          value={form.watch('trueValue')}
-                          disabled={isCreating}
-                          onKindChange={(kind) => form.setValue('trueKind', kind)}
-                          onValueChange={(value) => form.setValue('trueValue', value)}
-                        />
-                        <FieldError errors={[form.formState.errors.trueValue]} />
-                      </Field>
-                      <Field data-invalid={Boolean(form.formState.errors.falseValue)}>
-                        <FieldLabel>Value representing false</FieldLabel>
-                        <PrimitiveInput
-                          kind={form.watch('falseKind')}
-                          value={form.watch('falseValue')}
-                          disabled={isCreating}
-                          onKindChange={(kind) => form.setValue('falseKind', kind)}
-                          onValueChange={(value) => form.setValue('falseValue', value)}
-                        />
-                        <FieldError errors={[form.formState.errors.falseValue]} />
-                      </Field>
-                    </div>
-                  )}
-                </FieldSet>
-              )}
-
-              {(type === 'Number' || type === 'Integer') && (
-                <FieldSet>
-                  <FieldLegend>{type} configuration</FieldLegend>
-                  <FieldGroup>
-                    {type === 'Number' && !isJson && (
-                      <Controller
-                        name="decimalSeparator"
-                        control={form.control}
-                        render={({ field }) => (
-                          <Field>
-                            <FieldLabel htmlFor="decimal-separator">Decimal separator</FieldLabel>
-                            <Select
-                              value={field.value}
-                              onValueChange={field.onChange}
-                              disabled={isCreating}
-                            >
-                              <SelectTrigger
-                                id="decimal-separator"
-                                className="w-full"
-                              >
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectGroup>
-                                  <SelectItem value=".">Dot (.)</SelectItem>
-                                  <SelectItem value=",">Comma (,)</SelectItem>
-                                </SelectGroup>
-                              </SelectContent>
-                            </Select>
-                          </Field>
-                        )}
-                      />
-                    )}
-                    <Controller
-                      name="useRange"
-                      control={form.control}
-                      render={({ field }) => (
-                        <Field
-                          orientation="horizontal"
-                          data-disabled={isCreating}
-                        >
-                          <div className="flex flex-1 flex-col gap-1">
-                            <FieldLabel htmlFor="use-range">Restrict range</FieldLabel>
-                            <FieldDescription>Validate values against minimum and maximum limits.</FieldDescription>
-                          </div>
-                          <Switch
-                            id="use-range"
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            disabled={isCreating}
-                          />
-                        </Field>
-                      )}
-                    />
-                    {useRange && (
-                      <div className="grid gap-4 md:grid-cols-2">
-                        {(['min', 'max'] as const).map((limit) => (
-                          <Controller
-                            key={limit}
-                            name={limit}
-                            control={form.control}
-                            render={({ field, fieldState }) => (
-                              <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor={`operation-${limit}`}>
-                                  {limit === 'min' ? 'Minimum' : 'Maximum'}
-                                </FieldLabel>
-                                <Input
-                                  {...field}
-                                  id={`operation-${limit}`}
-                                  type="number"
-                                  step={type === 'Integer' ? 1 : 'any'}
-                                  aria-invalid={fieldState.invalid}
-                                  disabled={isCreating}
-                                />
-                                <FieldError errors={[fieldState.error]} />
-                              </Field>
-                            )}
-                          />
-                        ))}
+                />
+                <Controller
+                  name="isJson"
+                  control={form.control}
+                  render={({ field }) => (
+                    <Field
+                      orientation="horizontal"
+                      data-disabled={isCreating}
+                    >
+                      <div className="flex flex-1 flex-col gap-1">
+                        <FieldLabel htmlFor="json-payload">JSON payload</FieldLabel>
+                        <FieldDescription>Read or write the value at a nested JSON path.</FieldDescription>
                       </div>
-                    )}
-                  </FieldGroup>
-                </FieldSet>
-              )}
-
-              {type === 'Options' && (
-                <FieldSet>
-                  <FieldLegend>Options</FieldLegend>
-                  <FieldDescription>Add 2–10 uniquely named options with unique primitive values.</FieldDescription>
-                  <FieldGroup>
-                    {optionFields.fields.map((optionField, index) => (
-                      <Field
-                        key={optionField.id}
-                        data-invalid={Boolean(form.formState.errors.options?.[index])}
-                      >
-                        <div className="grid gap-2 md:grid-cols-[12rem_1fr_auto]">
+                      <Switch
+                        id="json-payload"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        disabled={isCreating}
+                      />
+                    </Field>
+                  )}
+                />
+                {isJson && (
+                  <Field data-invalid={Boolean(form.formState.errors.jsonNames)}>
+                    <FieldLabel>JSON path</FieldLabel>
+                    <FieldDescription>Provide 1–5 segments, from the outermost key to the value.</FieldDescription>
+                    <div className="flex flex-col gap-2">
+                      {jsonPathFields.fields.map((pathField, index) => (
+                        <div
+                          key={pathField.id}
+                          className="flex gap-2"
+                        >
                           <Input
-                            {...form.register(`options.${index}.name`)}
-                            aria-invalid={Boolean(form.formState.errors.options?.[index]?.name)}
+                            {...form.register(`jsonNames.${index}.value`)}
+                            aria-invalid={Boolean(form.formState.errors.jsonNames?.[index]?.value)}
                             disabled={isCreating}
-                            placeholder="Option name"
-                          />
-                          <PrimitiveInput
-                            kind={form.watch(`options.${index}.kind`)}
-                            value={form.watch(`options.${index}.value`)}
-                            disabled={isCreating}
-                            onKindChange={(kind) => form.setValue(`options.${index}.kind`, kind)}
-                            onValueChange={(value) => form.setValue(`options.${index}.value`, value)}
+                            placeholder={`Segment ${index + 1}`}
                           />
                           <Button
                             type="button"
                             variant="outline"
                             size="icon"
-                            disabled={isCreating || optionFields.fields.length <= 2}
-                            onClick={() => optionFields.remove(index)}
+                            disabled={isCreating || jsonPathFields.fields.length === 1}
+                            onClick={() => jsonPathFields.remove(index)}
                           >
                             <Trash2 />
-                            <span className="sr-only">Remove option</span>
+                            <span className="sr-only">Remove segment</span>
                           </Button>
                         </div>
-                        <FieldError
-                          errors={[
-                            form.formState.errors.options?.[index]?.name,
-                            form.formState.errors.options?.[index]?.value,
-                          ]}
-                        />
-                      </Field>
-                    ))}
+                      ))}
+                    </div>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      disabled={isCreating || optionFields.fields.length >= 10}
-                      onClick={() => optionFields.append({ name: '', kind: 'text', value: '' })}
+                      disabled={isCreating || jsonPathFields.fields.length >= 5}
+                      onClick={() => jsonPathFields.append({ value: '' })}
                     >
-                      <Plus data-icon="inline-start" /> Add option
+                      <Plus data-icon="inline-start" /> Add segment
                     </Button>
-                    <FieldError errors={[form.formState.errors.options]} />
-                  </FieldGroup>
-                </FieldSet>
-              )}
-            </FieldGroup>
-          </FieldSet>
-        </form>
-      </CardContent>
-      <CardFooter className={showHeader ? 'justify-end gap-2' : 'justify-end gap-2 px-0'}>
+                    <FieldError errors={[form.formState.errors.jsonNames]} />
+                  </Field>
+                )}
+              </FieldGroup>
+            </FieldSet>
+
+            {type === 'Boolean' && (
+              <FieldSet className="min-w-0">
+                <FieldLegend>Boolean mapping</FieldLegend>
+                <Controller
+                  name="booleanMode"
+                  control={form.control}
+                  render={({ field }) => (
+                    <Field>
+                      <FieldLabel htmlFor="boolean-mode">Mapping</FieldLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        disabled={isCreating}
+                      >
+                        <SelectTrigger
+                          id="boolean-mode"
+                          className="w-full"
+                        >
+                          <SelectValue>
+                            {(selected) =>
+                              selected === 'default'
+                                ? 'Default (true / false)'
+                                : selected === 'inverse'
+                                  ? 'Inverse (false / true)'
+                                  : 'Custom values'
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectItem value="default">Default (true / false)</SelectItem>
+                            <SelectItem value="inverse">Inverse (false / true)</SelectItem>
+                            <SelectItem value="custom">Custom values</SelectItem>
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  )}
+                />
+                {booleanMode === 'custom' && (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field data-invalid={Boolean(form.formState.errors.trueValue)}>
+                      <FieldLabel>Value representing true</FieldLabel>
+                      <PrimitiveInput
+                        kind={form.watch('trueKind')}
+                        value={form.watch('trueValue')}
+                        disabled={isCreating}
+                        onKindChange={(kind) => form.setValue('trueKind', kind)}
+                        onValueChange={(value) => form.setValue('trueValue', value)}
+                      />
+                      <FieldError errors={[form.formState.errors.trueValue]} />
+                    </Field>
+                    <Field data-invalid={Boolean(form.formState.errors.falseValue)}>
+                      <FieldLabel>Value representing false</FieldLabel>
+                      <PrimitiveInput
+                        kind={form.watch('falseKind')}
+                        value={form.watch('falseValue')}
+                        disabled={isCreating}
+                        onKindChange={(kind) => form.setValue('falseKind', kind)}
+                        onValueChange={(value) => form.setValue('falseValue', value)}
+                      />
+                      <FieldError errors={[form.formState.errors.falseValue]} />
+                    </Field>
+                  </div>
+                )}
+              </FieldSet>
+            )}
+
+            {(type === 'Number' || type === 'Integer') && (
+              <FieldSet className="min-w-0">
+                <FieldLegend>{type} configuration</FieldLegend>
+                <FieldGroup className="min-w-0">
+                  {type === 'Number' && !isJson && (
+                    <Controller
+                      name="decimalSeparator"
+                      control={form.control}
+                      render={({ field }) => (
+                        <Field>
+                          <FieldLabel htmlFor="decimal-separator">Decimal separator</FieldLabel>
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            disabled={isCreating}
+                          >
+                            <SelectTrigger
+                              id="decimal-separator"
+                              className="w-full"
+                            >
+                              <SelectValue>{(selected) => (selected === ',' ? 'Comma (,)' : 'Dot (.)')}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                <SelectItem value=".">Dot (.)</SelectItem>
+                                <SelectItem value=",">Comma (,)</SelectItem>
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                      )}
+                    />
+                  )}
+                  <Controller
+                    name="useRange"
+                    control={form.control}
+                    render={({ field }) => (
+                      <Field
+                        orientation="horizontal"
+                        data-disabled={isCreating}
+                      >
+                        <div className="flex flex-1 flex-col gap-1">
+                          <FieldLabel htmlFor="use-range">Restrict range</FieldLabel>
+                          <FieldDescription>Validate values against minimum and maximum limits.</FieldDescription>
+                        </div>
+                        <Switch
+                          id="use-range"
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          disabled={isCreating}
+                        />
+                      </Field>
+                    )}
+                  />
+                  {useRange && (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {(['min', 'max'] as const).map((limit) => (
+                        <Controller
+                          key={limit}
+                          name={limit}
+                          control={form.control}
+                          render={({ field, fieldState }) => (
+                            <Field data-invalid={fieldState.invalid}>
+                              <FieldLabel htmlFor={`operation-${limit}`}>
+                                {limit === 'min' ? 'Minimum' : 'Maximum'}
+                              </FieldLabel>
+                              <Input
+                                {...field}
+                                id={`operation-${limit}`}
+                                type="number"
+                                step={type === 'Integer' ? 1 : 'any'}
+                                aria-invalid={fieldState.invalid}
+                                disabled={isCreating}
+                              />
+                              <FieldError errors={[fieldState.error]} />
+                            </Field>
+                          )}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </FieldGroup>
+              </FieldSet>
+            )}
+
+            {type === 'Options' && (
+              <FieldSet className="min-w-0">
+                <FieldLegend>Options</FieldLegend>
+                <FieldDescription>Add 2–10 uniquely named options with unique primitive values.</FieldDescription>
+                <FieldGroup className="min-w-0">
+                  {optionFields.fields.map((optionField, index) => (
+                    <Field
+                      key={optionField.id}
+                      data-invalid={Boolean(form.formState.errors.options?.[index])}
+                    >
+                      <div className="grid min-w-0 gap-2 md:grid-cols-[12rem_minmax(0,1fr)_auto]">
+                        <Input
+                          {...form.register(`options.${index}.name`)}
+                          aria-invalid={Boolean(form.formState.errors.options?.[index]?.name)}
+                          disabled={isCreating}
+                          placeholder="Option name"
+                        />
+                        <PrimitiveInput
+                          kind={form.watch(`options.${index}.kind`)}
+                          value={form.watch(`options.${index}.value`)}
+                          disabled={isCreating}
+                          onKindChange={(kind) => form.setValue(`options.${index}.kind`, kind)}
+                          onValueChange={(value) => form.setValue(`options.${index}.value`, value)}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          disabled={isCreating || optionFields.fields.length <= 2}
+                          onClick={() => optionFields.remove(index)}
+                        >
+                          <Trash2 />
+                          <span className="sr-only">Remove option</span>
+                        </Button>
+                      </div>
+                      <FieldError
+                        errors={[
+                          form.formState.errors.options?.[index]?.name,
+                          form.formState.errors.options?.[index]?.value,
+                        ]}
+                      />
+                    </Field>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isCreating || optionFields.fields.length >= 10}
+                    onClick={() => optionFields.append({ name: '', kind: 'text', value: '' })}
+                  >
+                    <Plus data-icon="inline-start" /> Add option
+                  </Button>
+                  <FieldError errors={[form.formState.errors.options]} />
+                </FieldGroup>
+              </FieldSet>
+            )}
+          </FieldGroup>
+        </FieldSet>
+      </form>
+      <DialogFooter>
         <Button
           type="button"
           variant="outline"
@@ -767,7 +776,7 @@ export function OperationForm({
         >
           {isCreating && <Spinner data-icon="inline-start" />} Create Operation
         </Button>
-      </CardFooter>
-    </Card>
+      </DialogFooter>
+    </div>
   );
 }

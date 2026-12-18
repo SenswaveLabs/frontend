@@ -6,12 +6,29 @@ const schema = z.object({
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string(),
 });
 
-const env = validateConfig(schema, {
-  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-  NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-});
+type PublicConfig = z.infer<typeof schema>;
+
+declare global {
+  interface Window {
+    senswaveConfig?: PublicConfig;
+  }
+}
+
+function getPublicConfig(): PublicConfig {
+  const runtimeEnv = typeof window === 'undefined' ? process.env : window.senswaveConfig;
+  return validateConfig(schema, runtimeEnv);
+}
+
+export function getRuntimeConfigScript(): string {
+  const configJson = JSON.stringify(getPublicConfig()).replaceAll('<', '\\u003c');
+  return `window.senswaveConfig=${configJson};`;
+}
 
 export const config = {
-  apiUrl: env.NEXT_PUBLIC_API_URL,
-  googleClientId: env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+  get apiUrl() {
+    return getPublicConfig().NEXT_PUBLIC_API_URL;
+  },
+  get googleClientId() {
+    return getPublicConfig().NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  },
 };

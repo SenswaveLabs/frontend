@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/tooltip';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { PresenceBadge } from '@/components/dashboard/devices/presence-badge';
-import { getDeviceIconComponent } from '@/components/ui/icon-picker';
+import { getDeviceIconComponent } from '@/lib/icons';
 import type { DashboardDeviceItem } from '@/lib/schemas/dashboard-devices';
 
 interface DeviceCardHeaderProps {

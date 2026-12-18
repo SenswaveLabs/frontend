@@ -1,35 +1,25 @@
-# Build from the repository root:
-#   docker build -f apps/landing/Dockerfile \
-#     --build-arg NEXT_PUBLIC_API_URL=https://api.example.com \
-#     --build-arg NEXT_PUBLIC_WEB_APP_URL=https://app.example.com \
-#     -t senswave-landing:latest .
+# syntax=docker/dockerfile:1.7
 
-FROM node:26.15.1-slim AS builder
-ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm install -g pnpm@11.11.0
-WORKDIR /repo
+FROM ghcr.io/pnpm/pnpm:11.11.0 AS build
 
+RUN pnpm runtime set node 26.15.1 -g
+WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
 
-# NEXT_PUBLIC_* values are inlined into the bundle at build time.
-ARG NEXT_PUBLIC_API_URL
-ARG NEXT_PUBLIC_WEB_APP_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
-    NEXT_PUBLIC_WEB_APP_URL=$NEXT_PUBLIC_WEB_APP_URL
-RUN pnpm turbo run build --filter=landing
+RUN pnpm exec turbo run build --filter=landing
 
-FROM node:26.15.1-slim AS runner
-ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1 \
-    PORT=3001 \
-    HOSTNAME=0.0.0.0
+FROM node:26.15.1-slim AS runtime
+ENV NODE_ENV=production
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3001
 WORKDIR /app
 
-COPY --from=builder --chown=node:node /repo/apps/landing/.next/standalone ./
-COPY --from=builder --chown=node:node /repo/apps/landing/.next/static ./apps/landing/.next/static
-COPY --from=builder --chown=node:node /repo/apps/landing/public ./apps/landing/public
+COPY --from=build --chown=node:node /app/apps/landing/.next/standalone ./
+COPY --from=build --chown=node:node /app/apps/landing/public ./apps/landing/public
+COPY --from=build --chown=node:node /app/apps/landing/.next/static ./apps/landing/.next/static
+COPY --from=build --chown=node:node /app/apps/landing/.next/server ./apps/landing/.next/server
 
 USER node
 EXPOSE 3001
-CMD ["node", "apps/landing/server.js"]
+CMD ["node", "--enable-source-maps", "apps/landing/server.js"]

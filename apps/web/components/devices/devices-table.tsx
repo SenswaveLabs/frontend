@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { DeleteDeviceDialog } from '@/components/devices/delete-device-dialog';
 import { DeviceFormDialog } from '@/components/devices/device-form-dialog';
 import { DataTableFrame } from '@/components/patterns/data-table-frame';
-import { getDeviceIconComponent, getHomeIconComponent } from '@/components/ui/icon-picker';
+import { getDeviceIconComponent, getHomeIconComponent } from '@/lib/icons';
 import type { DeviceListItem } from '@/lib/schemas/devices';
 import { formatDate } from '@/lib/utils/date';
 
@@ -111,14 +111,14 @@ export function DevicesTable({ items = [], isLoading, showHomeColumn = false, on
                     >
                       <TableCell className="font-medium truncate">
                         <div className="flex items-center gap-2 truncate">
-                          <IconComponent className="size-4 shrink-0 text-primary" />
+                          <IconComponent className="size-4 shrink-0 text-foreground" />
                           <span className="truncate">{device.name}</span>
                         </div>
                       </TableCell>
                       {showHomeColumn && (
                         <TableCell className="truncate">
                           <div className="flex min-w-0 items-center truncate">
-                            <HomeIconComponent className="mr-2 size-4 shrink-0" />
+                            <HomeIconComponent className="mr-2 size-4 shrink-0 text-foreground" />
                             <span className="truncate font-medium">{device.home.name}</span>
                             <Link
                               href={`/homes/${device.home.id}`}
@@ -132,7 +132,12 @@ export function DevicesTable({ items = [], isLoading, showHomeColumn = false, on
                       )}
                       <TableCell className="truncate">
                         {device.room ? (
-                          <span className="truncate font-medium">{device.room.name}</span>
+                          <Badge
+                            variant="secondary"
+                            className="max-w-full truncate"
+                          >
+                            {device.room.name}
+                          </Badge>
                         ) : (
                           <Badge variant="outline">Unassigned</Badge>
                         )}

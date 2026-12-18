@@ -13,9 +13,9 @@ import { DeviceFormDialog } from '@/components/devices/device-form-dialog';
 import { DeviceSharingCard } from '@/components/devices/device-sharing-card';
 import { OperationsSection } from '@/components/operations/operations-section';
 import { PageHeader } from '@/components/patterns/page-header';
-import { getDeviceIconComponent, getHomeIconComponent } from '@/components/ui/icon-picker';
 import { WidgetsSection } from '@/components/widgets/widgets-section';
 import { useDevice } from '@/hooks/api/use-devices';
+import { getDeviceIconComponent, getHomeIconComponent } from '@/lib/icons';
 import { formatDate } from '@/lib/utils/date';
 
 export function DeviceDetailsClient() {
@@ -66,13 +66,12 @@ export function DeviceDetailsClient() {
               <Skeleton className="h-8 w-48" />
             ) : (
               <>
-                <DeviceIcon className="size-8 text-primary shrink-0" />
+                <DeviceIcon className="size-8 text-foreground shrink-0" />
                 <span className="truncate">{device?.name}</span>
               </>
             )}
           </span>
         }
-        description="Device assignment, operations, dashboards, widgets, and access."
         status={
           !isLoading && device ? (
             device.room ? (
@@ -84,14 +83,6 @@ export function DeviceDetailsClient() {
         }
         actions={
           <>
-            {device && (
-              <Link
-                href={`/devices/${device.id}/dashboards`}
-                className={buttonVariants({ size: 'sm', variant: 'outline' })}
-              >
-                Dashboards
-              </Link>
-            )}
             {device?.canManage && (
               <Button
                 size="sm"
@@ -158,7 +149,7 @@ export function DeviceDetailsClient() {
                 <Skeleton className="h-5 w-36" />
               ) : device ? (
                 <div className="flex min-w-0 items-center">
-                  <HomeIcon className="mr-2 size-4 shrink-0" />
+                  <HomeIcon className="mr-2 size-4 shrink-0 text-foreground" />
                   <span className="truncate font-medium">{device.home.name}</span>
                   <Link
                     href={`/homes/${device.home.id}`}
@@ -208,7 +199,9 @@ export function DeviceDetailsClient() {
       {device && (
         <DeviceSharingCard
           deviceId={device.id}
+          homeId={device.home.id}
           isOwner={device.isOwner}
+          canInviteHomeMembers={device.home.isOwner}
         />
       )}
 

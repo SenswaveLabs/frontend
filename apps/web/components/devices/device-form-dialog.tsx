@@ -23,8 +23,10 @@ import { z } from 'zod';
 import { IconPicker } from '@/components/ui/icon-picker';
 import { useCreateDevice, useUpdateDevice } from '@/hooks/api/use-devices';
 import { useHome, useHomes } from '@/hooks/api/use-homes';
+import { useIconCatalog } from '@/hooks/api/use-icon-catalog';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import { deviceNameSchema } from '@/lib/schemas/devices';
+import { createIconSelectionSchema } from '@/lib/schemas/icons';
 import type { RoomDto } from '@/lib/schemas/rooms';
 
 interface DeviceFormDialogProps {
@@ -52,6 +54,9 @@ const formSchema = z.object({
 type DeviceFormInput = z.infer<typeof formSchema>;
 
 export function DeviceFormDialog({ open, onOpenChange, mode, homeId, device, onSuccess }: DeviceFormDialogProps) {
+  const catalog = useIconCatalog('devices', open);
+  const iconSchema = createIconSelectionSchema(catalog.icons, mode === 'edit' ? (device?.icon ?? '') : undefined);
+  const initialIcon = mode === 'edit' ? (device?.icon ?? '') : 'bulb-outline';
   const { homes } = useHomes({ page: 1, size: 100, enabled: open });
   const allHomes = homes?.items ?? [];
   const manageableHomes = useMemo(() => allHomes.filter((home) => home.canManage), [allHomes]);
@@ -67,11 +72,11 @@ export function DeviceFormDialog({ open, onOpenChange, mode, homeId, device, onS
   const isSubmitting = isCreating || isUpdating;
 
   const form = useForm<DeviceFormInput>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema.extend({ icon: iconSchema })),
     defaultValues: {
       homeId: defaultHomeId,
       name: device?.name ?? '',
-      icon: device?.icon ?? 'bulb-outline',
+      icon: initialIcon,
       roomId: deviceRoomId,
     },
   });
@@ -92,11 +97,11 @@ export function DeviceFormDialog({ open, onOpenChange, mode, homeId, device, onS
       form.reset({
         homeId: initialHomeId,
         name: device?.name ?? '',
-        icon: device?.icon ?? 'bulb-outline',
+        icon: initialIcon,
         roomId: deviceRoomId,
       });
     }
-  }, [open, device, deviceHomeId, deviceRoomId, requestedHome?.id, manageableHomes, form]);
+  }, [open, device, deviceHomeId, deviceRoomId, initialIcon, requestedHome?.id, manageableHomes, form]);
 
   const selectedHome = allHomes.find((home) => home.id === activeHomeId);
   const hasNoDataSource = mode === 'add' && Boolean(activeHomeId) && !selectedHome?.dataSource?.id;
@@ -117,7 +122,7 @@ export function DeviceFormDialog({ open, onOpenChange, mode, homeId, device, onS
         if (!device?.id) return;
         await updateDevice({
           name: values.name,
-          icon: values.icon,
+          icon: values.icon && values.icon !== device.icon ? values.icon : undefined,
           roomId: cleanRoomId,
         });
         toast.success(`Device "${values.name}" updated successfully!`);
@@ -235,7 +240,10 @@ export function DeviceFormDialog({ open, onOpenChange, mode, homeId, device, onS
                 >
                   <FieldLabel htmlFor="device-icon">Icon</FieldLabel>
                   <IconPicker
+                    resource="devices"
+                    catalog={catalog}
                     id="device-icon"
+                    aria-invalid={fieldState.invalid}
                     value={field.value}
                     onChange={field.onChange}
                     disabled={isSubmitting}
@@ -314,7 +322,12 @@ export function DeviceFormDialog({ open, onOpenChange, mode, homeId, device, onS
           <Button
             type="submit"
             form="device-form"
-            disabled={isSubmitting || hasNoDataSource || (mode === 'add' && manageableHomes.length === 0)}
+            disabled={
+              isSubmitting ||
+              hasNoDataSource ||
+              (mode === 'add' && manageableHomes.length === 0) ||
+              !iconSchema.safeParse(form.watch('icon')).success
+            }
           >
             {isSubmitting && <Spinner data-icon="inline-start" />}
             {mode === 'add' ? 'Save Device' : 'Save Changes'}

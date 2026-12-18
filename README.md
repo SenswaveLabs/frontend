@@ -29,6 +29,16 @@ nvm use && pnpm build
 
 Detailed repository conventions and the definition of done are documented in [`AGENTS.md`](./AGENTS.md).
 
+## Next-dev CI/CD
+
+Pull requests to `dev` and `main` run typecheck, lint, tests, and production Docker image builds. Pushes to `dev` validate the frontend, then build and publish only the affected application. Changes in `apps/web` deploy web; changes in `apps/landing` deploy landing; changes in shared packages or root build configuration deploy both. Each image is tagged with the frontend commit SHA and its own version file is updated in `Next-Infra`, which deploys it with Ansible and Docker Compose.
+
+Before the first deployment, merge the matching web and landing Compose/playbook workflows in `Next-Infra`. Configure the frontend repository secret `NEXT_INFRA_TOKEN` with write access to `SenswaveLabs/Next-Infra`. The self-hosted runner needs access to `localhost:5000`, and both next-dev hostnames must point to the existing proxy. A manual run of either frontend deploy workflow builds and deploys that application, even when no matching source path changed.
+
+The images use optimized Next.js standalone builds with server source maps and publicly served browser source maps. Application settings are read at container runtime from server-side `/opt/senswave/next-dev/web/.env` and `/opt/senswave/next-dev/landing/.env`, loaded by Docker Compose like the backend. Keep these files on the VPS; they are not passed to GitHub Actions or Docker builds. Web requires `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; landing requires `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WEB_APP_URL`. Public values are passed from the server to the browser when a page is requested. The backend server's `.env` must allow `https://next-dev-web.senswave.net` in its CORS origins.
+
+In local `next dev`, web also uses `NEXT_PUBLIC_API_URL` for its `/api/*` and `/signalr/*` rewrites. Production browser requests use that same URL directly from the VPS `.env`.
+
 ## AI-assisted development
 
 The repository is provider-neutral. Developers may use Codex, Claude Code, Antigravity, Cursor, Gemini CLI, or another compatible coding agent. The provider can differ between developers; the shared contract is the repository's `AGENTS.md` and the same project skills.
@@ -52,6 +62,10 @@ Agent-specific directories and generated skill metadata are intentionally local.
 | `next-dev-loop` | Runtime and browser verification of changed Next.js routes and user flows. |
 | `turborepo` | Monorepo boundaries, tasks, filters, dependency relationships, and caching. |
 | `shadcn` | Repository-aware workflow for adding, composing, and modifying shadcn/ui components. |
+
+Use `impeccable` as the primary UI design workflow, guided by `apps/web/DESIGN.md` and `apps/landing/DESIGN.md`. Pair it with `shadcn` for component work, `vercel-react-best-practices` for implementation, `web-design-guidelines` for review, and `next-dev-loop` for runtime verification.
+
+The project also keeps `brandkit`, `imagegen-frontend-web`, and `imagegen-frontend-mobile` as optional image workflows. Use them when the requested deliverable is a brand board or a generated website or native-app concept.
 
 Skills contain executable instructions for an agent. Review their source before installing or updating them.
 
@@ -121,6 +135,8 @@ The workflow in `AGENTS.md` also uses two provider-independent code-intelligence
 MCP configuration locations differ between Codex, Claude Code, Antigravity, and other agents. Keep personal configuration local; do not commit credentials or machine-specific paths.
 
 ## Shared UI components
+
+The shared package keeps shadcn's base stylesheet in `packages/ui/src/styles/shadcn.css` so application installs do not include the CLI and its server dependencies. Keep this stylesheet's upstream version and MIT notice when updating it; the CLI remains available through `pnpm dlx`.
 
 Search `packages/ui` before creating a new UI primitive. Add missing shadcn/ui components to the shared package from the repository root:
 
