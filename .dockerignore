@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/.turbo
+**/.env*
+.git
+.agents
+.claude
+graphify-out
+*.tar
+*.tar.gz
