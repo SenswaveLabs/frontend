@@ -14,6 +14,7 @@
   },
   "packageManager": "pnpm@11.11.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "build": "turbo run build",
     "clear": "turbo run clear && turbo clear",
