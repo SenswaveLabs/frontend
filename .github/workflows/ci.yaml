@@ -1,9 +1,15 @@
 name: CI 🧪
 
+# Runs on every PR to dev/main and after every merge to main.
+# Builds both images as a test (not pushed); images-main.yaml publishes them after merge.
+
 on:
   pull_request:
     branches:
       - dev
+      - main
+  push:
+    branches:
       - main
   workflow_dispatch:
 
@@ -12,12 +18,12 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
     name: Typecheck, Lint and Test
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,33 +51,37 @@ jobs:
       - name: Run existing tests
         run: pnpm test
 
-  images:
-    name: Build Images
-    runs-on: ubuntu-latest
+  build-frontend:
+    name: Build image (senswave-frontend)
+    runs-on: self-hosted
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v3
 
-      - name: Build web image
-        uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v6
         with:
           context: .
           file: apps/web/Dockerfile
-          tags: senswave-next-web:ci
+          push: false
 
-      - name: Build landing image
-        uses: docker/build-push-action@v6
+  build-landing:
+    name: Build image (senswave-landing)
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
         with:
           context: .
           file: apps/landing/Dockerfile
-          tags: senswave-next-landing:ci
+          push: false
 
   notify-discord:
     if: always()
-    needs: [checks, images]
+    needs: [checks, build-frontend, build-landing]
     permissions:
       actions: read
     uses: ./.github/workflows/notify-discord.yaml
