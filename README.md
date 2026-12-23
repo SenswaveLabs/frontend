@@ -29,15 +29,13 @@ nvm use && pnpm build
 
 Detailed repository conventions and the definition of done are documented in [`AGENTS.md`](./AGENTS.md).
 
-## Next-dev CI/CD
+## CI/CD
 
-Pull requests to `dev` and `main` run typecheck, lint, tests, and production Docker image builds. Pushes to `dev` validate the frontend, then build and publish only the affected application. Changes in `apps/web` deploy web; changes in `apps/landing` deploy landing; changes in shared packages or root build configuration deploy both. Each image is tagged with the frontend commit SHA and its own version file is updated in `Next-Infra`, which deploys it with Ansible and Docker Compose.
+Pull requests to `dev` and `main` run typecheck, lint, tests, and production Docker image builds. A push to `main` publishes the web and landing images to GHCR, tagged with the commit SHA and `latest`. A published GitHub release adds images tagged with the release version. Prod is deployed from `SenswaveLabs/infra`.
 
-Before the first deployment, merge the matching web and landing Compose/playbook workflows in `Next-Infra`. Configure the frontend repository secret `NEXT_INFRA_TOKEN` with write access to `SenswaveLabs/Next-Infra`. The self-hosted runner needs access to `localhost:5000`, and both next-dev hostnames must point to the existing proxy. A manual run of either frontend deploy workflow builds and deploys that application, even when no matching source path changed.
+The images use optimized Next.js standalone builds with server source maps and publicly served browser source maps. Application settings are read at container runtime from the server-side `/opt/frontend/.env` and `/opt/landing/.env`, loaded by Docker Compose. Keep these files on the server; they are not passed to GitHub Actions or Docker builds. Web requires `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; landing requires `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WEB_APP_URL`. Public values are passed from the server to the browser when a page is requested. The backend server's `.env` must allow the web app's address in its CORS origins.
 
-The images use optimized Next.js standalone builds with server source maps and publicly served browser source maps. Application settings are read at container runtime from server-side `/opt/senswave/next-dev/web/.env` and `/opt/senswave/next-dev/landing/.env`, loaded by Docker Compose like the backend. Keep these files on the VPS; they are not passed to GitHub Actions or Docker builds. Web requires `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; landing requires `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WEB_APP_URL`. Public values are passed from the server to the browser when a page is requested. The backend server's `.env` must allow `https://next-dev-web.senswave.net` in its CORS origins.
-
-In local `next dev`, web also uses `NEXT_PUBLIC_API_URL` for its `/api/*` and `/signalr/*` rewrites. Production browser requests use that same URL directly from the VPS `.env`.
+In local `next dev`, web also uses `NEXT_PUBLIC_API_URL` for its `/api/*` and `/signalr/*` rewrites. Production browser requests use that same URL directly from the server `.env`.
 
 ## AI-assisted development
 
