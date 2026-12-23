@@ -48,34 +48,30 @@ const productViews: ProductView[] = [
     alt: 'Senswave device control with a color wheel and power control',
   },
   {
-    id: 'mapping',
+    id: 'automations',
     step: '03',
-    tab: 'Mapping',
-    title: 'Device mapping',
-    subtitle: 'Virtual device modeling',
+    tab: 'Automations',
+    title: 'Automations',
+    subtitle: 'Rules that run on their own',
     description:
-      'Bridge physical MQTT topics and JSON payloads to clean virtual device properties without code changes.',
+      'Turn readings into actions: water the plants when the soil is dry or warm up the house when it gets cold.',
     highlights: [
-      'Bind physical MQTT topics and JSON payloads to clean virtual properties',
-      'Zero code modifications required on your hardware',
+      'Conditions on device values trigger commands to other devices',
+      'Enable or pause each automation with one switch',
     ],
     image: '/screen-3.webp',
-    alt: 'Senswave device detail screen with data-source mapping',
+    alt: 'Senswave automation list with four enabled automations',
   },
   {
-    id: 'operations',
+    id: 'sharing',
     step: '04',
-    tab: 'Operations',
-    title: 'Operations model',
-    subtitle: 'Command interface',
-    description:
-      'Define exact operations, payload schemas, and validation rules that govern interactions with your hardware.',
-    highlights: [
-      'Define typed operations and command payload schemas',
-      'Ensure safe, predictable device interactions across the home',
-    ],
+    tab: 'Sharing',
+    title: 'Home sharing',
+    subtitle: 'One home for the household',
+    description: 'Invite people to your home and choose whether they can view, control or manage it.',
+    highlights: ['Invite by email with view, control or manage access', 'Change or remove access at any time'],
     image: '/screen-4.webp',
-    alt: 'Senswave device operations list',
+    alt: 'Senswave home settings with the people who have access to the home',
   },
 ];
 
@@ -117,7 +113,7 @@ function ProductShowcaseSection() {
           Real controls, not placeholders.
         </h2>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Follow the same device from its place in the home through control, mapping, and operation setup.
+          Follow your home from the daily overview through device control, automations, and sharing.
         </p>
       </div>
 
