@@ -4,12 +4,16 @@ import { z } from 'zod';
 import { apiClient } from '../../lib/api/api-client';
 import { ApiError } from '../../lib/api/errors';
 import {
+  ForgotPasswordRequest,
+  forgotPasswordRequestSchema,
   LoginRequest,
   LoginResponse,
   loginRequestSchema,
   loginResponseSchema,
   RegisterRequest,
+  ResetPasswordRequest,
   registerRequestSchema,
+  resetPasswordRequestSchema,
 } from '../../lib/schemas/auth';
 import { User, userSchema } from '../../lib/schemas/user';
 import { useAuthStore } from '../../stores/auth';
@@ -94,5 +98,33 @@ export function useRegister() {
     register: trigger,
     isRegistering: isMutating,
     error,
+  };
+}
+
+export function useForgotPassword() {
+  const { trigger, isMutating } = useSWRMutation<unknown, ApiError, string, ForgotPasswordRequest>(
+    '/api/v1/auth/forgotPassword',
+    async (url, { arg }) => {
+      return apiClient.post<ForgotPasswordRequest, unknown>(url, forgotPasswordRequestSchema, arg, z.unknown());
+    },
+  );
+
+  return {
+    requestReset: trigger,
+    isRequesting: isMutating,
+  };
+}
+
+export function useResetPassword() {
+  const { trigger, isMutating } = useSWRMutation<unknown, ApiError, string, ResetPasswordRequest>(
+    '/api/v1/auth/resetPassword',
+    async (url, { arg }) => {
+      return apiClient.post<ResetPasswordRequest, unknown>(url, resetPasswordRequestSchema, arg, z.unknown());
+    },
+  );
+
+  return {
+    resetPassword: trigger,
+    isResetting: isMutating,
   };
 }
