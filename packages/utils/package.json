@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "dependencies": {
     "@workspace/types": "workspace:*",
-    "zod": "4.5.4"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@types/node": "26.4.1",
