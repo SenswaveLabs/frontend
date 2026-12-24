@@ -3,13 +3,13 @@ import { newPasswordSchema, parseResetLink } from '@/lib/schemas/auth';
 
 describe('parseResetLink', () => {
   it('reads the email and the code from the fragment of the link', () => {
-    expect(parseResetLink('#email=anna%2Btest%40example.com&code=Q2ZESjg_-x')).toEqual({
-      email: 'anna+test@example.com',
+    expect(parseResetLink('#email=jack%2Btest%40example.com&code=Q2ZESjg_-x')).toEqual({
+      email: 'jack+test@example.com',
       code: 'Q2ZESjg_-x',
     });
   });
 
-  it.each(['', '#', '#email=anna%40example.com', '#code=abc', '#email=anna&code=abc'])(
+  it.each(['', '#', '#email=jack%40example.com', '#code=abc', '#email=jack&code=abc'])(
     'returns null for the incomplete link "%s"',
     (hash) => {
       expect(parseResetLink(hash)).toBeNull();
