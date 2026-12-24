@@ -108,6 +108,12 @@ export function SignInForm() {
                     </InputGroupAddon>
                   </InputGroup>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  <Link
+                    className="text-sm font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
+                    href="/forgot-password"
+                  >
+                    Forgot password?
+                  </Link>
                 </Field>
               )}
             />
