@@ -6,7 +6,6 @@ import { useAuthStore } from '@/stores/auth';
 import { useConsentStore } from '@/stores/consent';
 import { ApiError } from './errors';
 
-const CONSENT_ERROR_TYPE = 'https://senswave.com/docs/errors/forbidden/consents';
 const CONSENT_ERROR_CODE = 'NoConsents';
 
 let isRefreshing = false;
@@ -26,6 +25,19 @@ function flushQueue(error: Error | null, token: string | null) {
   refreshQueue = [];
 }
 
+// The backend answers 451 when the user has not accepted the current legal documents. Older versions
+// answer 403, which also means a missing right, so there the error code decides.
+function isConsentRequired(status: number, errorData: unknown): boolean {
+  if (status === 451) return true;
+  if (status !== 403 || !errorData || typeof errorData !== 'object') return false;
+
+  const { errors } = errorData as Record<string, unknown>;
+  return (
+    Array.isArray(errors) &&
+    errors.some((e) => e && typeof e === 'object' && (e as Record<string, unknown>).code === CONSENT_ERROR_CODE)
+  );
+}
+
 async function parseApiErrorResponse(response: Response): Promise<ApiError> {
   let errorData: unknown;
   try {
@@ -37,18 +49,8 @@ async function parseApiErrorResponse(response: Response): Promise<ApiError> {
     errorData = undefined;
   }
 
-  if (response.status === 403 && errorData && typeof errorData === 'object') {
-    const record = errorData as Record<string, unknown>;
-    const isConsentType = record.type === CONSENT_ERROR_TYPE;
-    const hasConsentCode =
-      Array.isArray(record.errors) &&
-      record.errors.some(
-        (e) => e && typeof e === 'object' && (e as Record<string, unknown>).code === CONSENT_ERROR_CODE,
-      );
-
-    if (isConsentType || hasConsentCode) {
-      useConsentStore.getState().setConsentRequired(true);
-    }
+  if (isConsentRequired(response.status, errorData)) {
+    useConsentStore.getState().setConsentRequired(true);
   }
 
   const messages = extractApiErrorMessages(errorData);
