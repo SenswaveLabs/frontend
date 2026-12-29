@@ -12,7 +12,7 @@ Pełne trasy mają prefiks `/api/v{version}` nadany przez [Startup backendu](htt
 | `GET /api/v1/homes/current` | tak | tak | Wybór bieżącego Home |
 | `GET /api/v1/homes/{homeId}` | —; używa v2 | tak | Starsze szczegóły; odpowiedź czeka na stan Data Source |
 | `GET /api/v2/homes/{homeId}` | tak | do weryfikacji | Szczegóły, Rooms oraz lista `dataSources` (identyfikator i nazwa), bez stanu |
-| `GET /api/v1/homes/{homeId}/datasource/state` | tak | do weryfikacji | Stan ogólny `state` i stany z listy `dataSources` w osobnym zapytaniu; web używa stanu ogólnego; odpowiedź może trwać do 25 s, `Empty` oznacza stan nieznany |
+| `GET /api/v1/homes/{homeId}/datasources` | tak | do weryfikacji | Stan ogólny `state` i stany z listy `dataSources` w osobnym zapytaniu; web używa stanu ogólnego; odpowiedź może trwać do 25 s, `Empty` oznacza stan nieznany |
 | `POST /api/v1/homes` | tak | tak | Nazwa, ikona, lokalizacja, opcjonalny Data Source |
 | `PATCH /api/v1/homes/{homeId}` | tak | tak | Metadane; `dataSourceId` jest w DTO, ale mapper go ignoruje |
 | `DELETE /api/v1/homes/{homeId}` | tak | tak | Usunięcie właścicielskie |

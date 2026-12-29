@@ -1,5 +1,5 @@
 const homesListPath = '/api/v2/homes';
-const homeDataSourceStatePattern = /^\/api\/v1\/homes\/[^/]+\/datasource\/state$/;
+const homeDataSourceStatePattern = /^\/api\/v1\/homes\/[^/]+\/datasources$/;
 
 export function homesListKey(page: number, size: number): string {
   return `${homesListPath}?page=${page}&size=${size}`;
@@ -18,7 +18,7 @@ export type HomeDataSourceStateKey = [path: string, dataSourceId: string];
 
 /** The data source is a part of the key, so a home that changes it never shows the state of the old one. */
 export function homeDataSourceStateKey(homeId: string, dataSourceId: string): HomeDataSourceStateKey {
-  return [`/api/v1/homes/${homeId}/datasource/state`, dataSourceId];
+  return [`/api/v1/homes/${homeId}/datasources`, dataSourceId];
 }
 
 /** Without a data source it matches the state of every home. */

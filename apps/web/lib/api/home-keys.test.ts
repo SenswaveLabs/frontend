@@ -19,7 +19,7 @@ describe('home cache keys', () => {
     expect(homesListKey(2, 10)).toBe('/api/v2/homes?page=2&size=10');
     expect(homeDetailsKey(ids.home)).toBe(`/api/v2/homes/${ids.home}`);
     expect(homeDataSourceStateKey(ids.home, ids.dataSource)).toEqual([
-      `/api/v1/homes/${ids.home}/datasource/state`,
+      `/api/v1/homes/${ids.home}/datasources`,
       ids.dataSource,
     ]);
   });
