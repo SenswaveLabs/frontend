@@ -221,3 +221,9 @@ Do not:
 * alter CI/deployment configuration without explicit instruction
 
 If unrelated issues are discovered, report them separately instead of automatically fixing them.
+
+## Issue and pull request templates
+
+`.github/ISSUE_TEMPLATE` has forms for a bug, a feature and a task. `.github/pull_request_template.md` fills the description of a new pull request. The backend and mobile repositories have the same set, so make shared changes in all three.
+
+`gh issue create --body` and `gh pr create --body` skip the templates. Read the matching file first and use its headings. Report vulnerabilities as described in the [security policy](../../.github/SECURITY.md), never in an issue.
