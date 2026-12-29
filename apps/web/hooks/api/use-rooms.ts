@@ -3,6 +3,7 @@ import { mutate as globalMutate } from 'swr';
 import { z } from 'zod';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/errors';
+import { homeDetailsKey } from '@/lib/api/home-keys';
 import {
   CreateRoomRequest,
   createRoomRequestSchema,
@@ -28,7 +29,7 @@ export function useCreateRoom(homeId: string) {
         data,
         roomCreatedResponseSchema,
       );
-      void globalMutate(`/api/v1/homes/${homeId}`);
+      void globalMutate(homeDetailsKey(homeId));
       return result;
     } catch (err) {
       const apiErr =
@@ -56,7 +57,7 @@ export function useUpdateRoom(homeId: string) {
     setError(null);
     try {
       await apiClient.patch(`/api/v1/homes/${homeId}/rooms/${roomId}`, updateRoomRequestSchema, data, voidSchema);
-      void globalMutate(`/api/v1/homes/${homeId}`);
+      void globalMutate(homeDetailsKey(homeId));
     } catch (err) {
       const apiErr =
         err instanceof ApiError ? err : new ApiError(0, err instanceof Error ? err.message : 'Failed to update room');
@@ -83,7 +84,7 @@ export function useDeleteRoom(homeId: string) {
     setError(null);
     try {
       await apiClient.delete(`/api/v1/homes/${homeId}/rooms/${roomId}`, voidSchema);
-      void globalMutate(`/api/v1/homes/${homeId}`);
+      void globalMutate(homeDetailsKey(homeId));
     } catch (err) {
       const apiErr =
         err instanceof ApiError ? err : new ApiError(0, err instanceof Error ? err.message : 'Failed to delete room');

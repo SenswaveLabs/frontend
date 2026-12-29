@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLiveUpdateEffects, shouldRefreshCurrentHomeForDataSource } from '@/lib/live-updates/event-effects';
+import { getLiveUpdateEffects } from '@/lib/live-updates/event-effects';
 import {
   isDeletedDataSourceEventFor,
   isVersionedLiveUpdateEvent,
@@ -284,7 +284,7 @@ describe('live update event contract', () => {
     expect(getLiveUpdateEffects(action, ids.home)).toEqual([]);
     expect(getLiveUpdateEffects(dataSource, ids.home)).toEqual([
       { type: 'refresh-data-source-client', dataSourceId: ids.dataSource },
-      { type: 'refresh-current-home-for-data-source', dataSourceId: ids.dataSource },
+      { type: 'refresh-home-data-source-state', dataSourceId: ids.dataSource },
     ]);
   });
 
@@ -362,10 +362,23 @@ describe('live update event contract', () => {
     expect(isDeletedDataSourceEventFor(created, ids.dataSource)).toBe(false);
   });
 
-  it('refreshes the current Home only when it uses the updated Data Source', () => {
-    expect(shouldRefreshCurrentHomeForDataSource(ids.dataSource, ids.dataSource)).toBe(true);
-    expect(shouldRefreshCurrentHomeForDataSource(ids.device, ids.dataSource)).toBe(false);
-    expect(shouldRefreshCurrentHomeForDataSource(null, ids.dataSource)).toBe(false);
+  it('reads the Data Source state again after the Home gets another Data Source, but not after a removal', () => {
+    const parse = (change: string) => {
+      const event = parseLiveUpdateEvent('homeDataSourceUpdate', {
+        ...payloads.homeDataSourceUpdate,
+        dataSourceId: ids.dataSource,
+        change,
+      });
+      if (!event) throw new Error('Test payload must be valid.');
+      return event;
+    };
+    const refreshHome = { type: 'refresh-home-data-source', homeId: ids.home, dataSourceId: ids.dataSource };
+    const refreshState = { type: 'refresh-home-data-source-state', dataSourceId: ids.dataSource };
+
+    expect(getLiveUpdateEffects(parse('Created'), ids.home)).toEqual([refreshHome, refreshState]);
+    expect(getLiveUpdateEffects(parse('Updated'), ids.home)).toEqual([refreshHome, refreshState]);
+    expect(getLiveUpdateEffects(parse('Deleted'), ids.home)).toEqual([refreshHome]);
+    expect(getLiveUpdateEffects(parse('Updated'), ids.device)).toEqual([]);
   });
 
   it('routes Homes invalidations to REST cache refreshes without using event payload as state', () => {

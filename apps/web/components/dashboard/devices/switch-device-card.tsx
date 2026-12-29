@@ -10,7 +10,7 @@ import type { DashboardDeviceItem } from '@/lib/schemas/dashboard-devices';
 interface SwitchDeviceCardProps {
   device: DashboardDeviceItem;
   roomName?: string | null;
-  isDataSourceConnected: boolean;
+  isDataSourceDisconnected: boolean;
   isActionPending: boolean;
   onToggle: (deviceId: string, targetValue: boolean) => void;
 }
@@ -18,7 +18,7 @@ interface SwitchDeviceCardProps {
 export function SwitchDeviceCard({
   device,
   roomName,
-  isDataSourceConnected,
+  isDataSourceDisconnected,
   isActionPending,
   onToggle,
 }: SwitchDeviceCardProps) {
@@ -32,7 +32,7 @@ export function SwitchDeviceCard({
     disabledReason = 'Tile value is invalid or unsupported.';
   } else if (!device.canAct) {
     disabledReason = 'You do not have permission to control this device.';
-  } else if (!isDataSourceConnected) {
+  } else if (isDataSourceDisconnected) {
     disabledReason = 'Data Source is not connected.';
   } else if (isPresenceOffline) {
     disabledReason = 'Device is offline and cannot receive commands.';

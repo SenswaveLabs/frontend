@@ -27,13 +27,13 @@ To protokół SignalR, **nie endpointy HTTP**. Dane po zdarzeniu należy pobiera
 | `homeRoomsUpdate` | tak | — | Szczegóły Home z Rooms |
 | `homeSharingsUpdate` | tak | — | Sharing i lista Homes |
 | `homeSharingInvitationsUpdate` | tak | — | Unieważnienie cache zaproszeń; web nie ma dziś ekranu ich listy |
-| `homeDataSourceUpdate` | tak | — | Home i powiązany Data Source |
+| `homeDataSourceUpdate` | tak | — | Home i powiązany Data Source; po przypisaniu lub zmianie także jego stan |
 | `homeAccessRevoked` | tak | — | Usunięcie lokalnego dostępu i wyjście z bieżącego Home |
 | `dataSourcesTopologyUpdate` | tak | — | Lista Data Sources; po usunięciu także cache szczegółów |
 | `dataSourceMetadataUpdate` | tak | — | Lista i szczegóły Data Source |
 | `dataSourceSubscriptionsUpdate` | tak | — | Subscriptions |
 | `dataSourceSessionsUpdate` | tak | — | Sessions |
-| `dataSourceStateUpdate` | tak | tak | Web odświeża klienta Data Source i bieżący Home; Mobile aktualizuje stan w Home |
+| `dataSourceStateUpdate` | tak | tak | Web odświeża klienta Data Source i jego stan w Home, bez ponownego pobierania Home; Mobile aktualizuje stan w Home |
 | `devicesTopologyUpdate` | tak | — | Lista Devices, Home i subskrypcja hubu po zmianie topologii |
 | `deviceMetadataUpdate` | tak | — | Listy i szczegóły Device |
 | `deviceOperationsConfigurationUpdate` | tak | — | Operations, Device i Widgets |

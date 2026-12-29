@@ -7,11 +7,13 @@ import { toast } from 'sonner';
 import { mutate as globalMutate } from 'swr';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { refreshDeviceSharings } from '@/hooks/api/use-device-sharings';
+import { refreshHomeDataSourceStates, resetHomeDataSourceState } from '@/hooks/api/use-homes';
 import { refreshIconCatalogs } from '@/hooks/api/use-icon-catalog';
 import { refreshDeviceOperations, refreshOperationDetails } from '@/hooks/api/use-operations';
 import { refreshDeviceWidgets, refreshWidgetDetails } from '@/hooks/api/use-widgets';
+import { homeDetailsKey, isHomesListKey } from '@/lib/api/home-keys';
 import { config } from '@/lib/config';
-import { getLiveUpdateEffects, shouldRefreshCurrentHomeForDataSource } from '@/lib/live-updates/event-effects';
+import { getLiveUpdateEffects } from '@/lib/live-updates/event-effects';
 import { EventIdDeduplicator } from '@/lib/live-updates/event-id-deduplicator';
 import { isVersionedLiveUpdateEvent, type LiveUpdateEvent, parseLiveUpdateEvent } from '@/lib/live-updates/events';
 import {
@@ -138,6 +140,8 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
   scheduleInitializeRef.current = scheduleInitialize;
 
   const refreshDataSourceRestCaches = useCallback(async () => {
+    // Not awaited: the state can take up to 25 s and callers must not wait for it.
+    refreshHomeDataSourceStates();
     await Promise.all([
       globalMutate(
         (key) =>
@@ -151,7 +155,7 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
 
   const refreshHomesRestCaches = useCallback(async () => {
     await Promise.all([
-      globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v2/homes')),
+      globalMutate(isHomesListKey),
       refreshIconCatalogs(),
       currentHomeRef.current?.id ? refreshCurrentHomeRef.current() : Promise.resolve(),
     ]);
@@ -160,6 +164,7 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
   refreshHomesRestCachesRef.current = refreshHomesRestCaches;
 
   const refreshInitializedHomeState = useCallback(async (homeId: string) => {
+    refreshHomeDataSourceStates();
     await Promise.all([
       globalMutate((key) => {
         if (typeof key !== 'string' || !key.startsWith('/api/v2/devices/display?')) return false;
@@ -380,10 +385,10 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
       for (const effect of getLiveUpdateEffects(event, desiredHomeIdRef.current)) {
         switch (effect.type) {
           case 'refresh-homes-list':
-            void globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v2/homes'));
+            void globalMutate(isHomesListKey);
             break;
           case 'refresh-home-details':
-            void globalMutate(`/api/v1/homes/${effect.homeId}`);
+            void globalMutate(homeDetailsKey(effect.homeId));
             break;
           case 'refresh-home-sharings':
             void globalMutate(
@@ -396,7 +401,7 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
             void globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v1/homes/invitations'));
             break;
           case 'refresh-home-data-source':
-            void globalMutate(`/api/v1/homes/${effect.homeId}`);
+            void globalMutate(homeDetailsKey(effect.homeId));
             if (effect.dataSourceId) {
               void globalMutate((key) => {
                 if (typeof key !== 'string') return false;
@@ -502,10 +507,8 @@ export function LiveUpdatesProvider({ children }: { children: React.ReactNode })
           case 'refresh-data-source-client':
             void globalMutate(`/api/v1/datasources/brokers/${effect.dataSourceId}/clients`);
             break;
-          case 'refresh-current-home-for-data-source':
-            if (shouldRefreshCurrentHomeForDataSource(currentHomeRef.current?.dataSource?.id, effect.dataSourceId)) {
-              void refreshCurrentHomeRef.current();
-            }
+          case 'refresh-home-data-source-state':
+            resetHomeDataSourceState(effect.dataSourceId);
             break;
         }
       }

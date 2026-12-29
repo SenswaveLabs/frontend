@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ClientStatus, mapBackendStateToClientStatus } from './data-sources';
+import { mapBackendStateToClientStatus } from './data-sources';
 
 import { managementPermissionsSchema } from './permissions';
 import { roomDtoSchema } from './rooms';
@@ -13,8 +13,18 @@ export const locationDtoSchema = z.object({
 export const homeDataSourceDtoSchema = z.object({
   id: z.string().optional(),
   name: z.string().nullable().optional(),
-  state: z.string().nullable().optional(),
 });
+
+/** `status` is null when the backend does not know the state, which it sends as `Empty`. */
+export const homeDataSourceStateSchema = z
+  .object({
+    id: z.string(),
+    state: z.string().nullable().optional(),
+  })
+  .transform((data) => ({
+    id: data.id,
+    status: data.state && data.state !== 'Empty' ? mapBackendStateToClientStatus(data.state) : null,
+  }));
 
 export const homeRoomDtoSchema = roomDtoSchema;
 
@@ -23,7 +33,7 @@ export const homeDtoSchema = z
     id: z.string(),
     name: z.string(),
     icon: z.string().nullable().optional(),
-    // `GET v1/homes/{id}` sends flat flags, `GET v2/homes` sends a permissions object.
+    // `v1/homes` sends flat flags, `v2/homes` sends a permissions object.
     isOwner: z.boolean().optional(),
     canManage: z.boolean().optional(),
     permissions: managementPermissionsSchema.optional(),
@@ -41,7 +51,6 @@ export const homeDtoSchema = z
       ? {
           id: data.dataSource.id,
           name: data.dataSource.name ?? '',
-          state: mapBackendStateToClientStatus(data.dataSource.state),
         }
       : null,
     location: data.location ?? null,
@@ -110,14 +119,9 @@ export const currentHomeIdResponseSchema = z.object({
   id: z.string(),
 });
 
-export interface DataSourceDto {
-  id?: string;
-  name: string;
-  state: ClientStatus;
-}
-
 export type LocationDto = z.infer<typeof locationDtoSchema>;
 export type HomeDataSourceDto = z.infer<typeof homeDataSourceDtoSchema>;
+export type HomeDataSourceState = z.infer<typeof homeDataSourceStateSchema>;
 export type HomeRoomDto = z.infer<typeof homeRoomDtoSchema>;
 export type HomeDto = z.infer<typeof homeDtoSchema>;
 export type HomeV2Dto = HomeDto;

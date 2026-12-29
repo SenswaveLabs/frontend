@@ -7,10 +7,12 @@ Pełne trasy mają prefiks `/api/v{version}` nadany przez [Startup backendu](htt
 | Endpoint | Web | Mobile | Uwagi |
 | --- | --- | --- | --- |
 | `GET /api/v1/homes` | —; używa v2 | tak | Starsza lista |
-| `GET /api/v2/homes` | tak | — | Lista z paginacją |
+| `GET /api/v2/homes` | tak | — | Lista z paginacją; Data Source zawiera tylko identyfikator i nazwę |
 | `GET /api/v1/homes/icons` | tak | do weryfikacji | Katalog V1 `{ key, labelKey }`; etykiety z lokalnego słownika EN, dokładne klucze w zapisach |
 | `GET /api/v1/homes/current` | tak | tak | Wybór bieżącego Home |
-| `GET /api/v1/homes/{homeId}` | tak | tak | Szczegóły, Rooms i Data Source |
+| `GET /api/v1/homes/{homeId}` | —; używa v2 | tak | Starsze szczegóły; odpowiedź czeka na stan Data Source |
+| `GET /api/v2/homes/{homeId}` | tak | do weryfikacji | Szczegóły, Rooms oraz identyfikator i nazwa Data Source, bez stanu |
+| `GET /api/v1/homes/{homeId}/datasource/state` | tak | do weryfikacji | Stan Data Source w osobnym zapytaniu; odpowiedź może trwać do 25 s, `Empty` oznacza stan nieznany |
 | `POST /api/v1/homes` | tak | tak | Nazwa, ikona, lokalizacja, opcjonalny Data Source |
 | `PATCH /api/v1/homes/{homeId}` | tak | tak | Metadane; `dataSourceId` jest w DTO, ale mapper go ignoruje |
 | `DELETE /api/v1/homes/{homeId}` | tak | tak | Usunięcie właścicielskie |

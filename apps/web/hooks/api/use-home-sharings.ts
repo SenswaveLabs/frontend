@@ -3,6 +3,7 @@ import useSWR, { mutate as globalMutate } from 'swr';
 import { z } from 'zod';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/errors';
+import { homeDetailsKey, isHomesListKey } from '@/lib/api/home-keys';
 import {
   acceptHomeSharingRequestSchema,
   CreateHomeSharingRequest,
@@ -82,7 +83,7 @@ export function useAcceptHomeSharing() {
     setError(null);
     try {
       await apiClient.put('/api/v1/homes/sharings', acceptHomeSharingRequestSchema, { password }, voidSchema);
-      void globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v2/homes'));
+      void globalMutate(isHomesListKey);
     } catch (err) {
       const apiErr =
         err instanceof ApiError ? err : new ApiError(0, err instanceof Error ? err.message : 'Failed to join home');
@@ -136,8 +137,8 @@ export function useLeaveHome() {
     setError(null);
     try {
       await apiClient.delete(`/api/v1/homes/sharings/leave/${homeId}`, voidSchema);
-      void globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v2/homes'));
-      void globalMutate(`/api/v1/homes/${homeId}`, null, false);
+      void globalMutate(isHomesListKey);
+      void globalMutate(homeDetailsKey(homeId), null, false);
     } catch (err) {
       const apiErr =
         err instanceof ApiError ? err : new ApiError(0, err instanceof Error ? err.message : 'Failed to leave home');

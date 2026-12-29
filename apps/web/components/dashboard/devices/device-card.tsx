@@ -9,12 +9,12 @@ import type { DashboardDeviceItem } from '@/lib/schemas/dashboard-devices';
 interface DeviceCardProps {
   device: DashboardDeviceItem;
   roomName?: string | null;
-  isDataSourceConnected: boolean;
+  isDataSourceDisconnected: boolean;
   isActionPending: boolean;
   onToggle: (deviceId: string, targetValue: boolean) => void;
 }
 
-export function DeviceCard({ device, roomName, isDataSourceConnected, isActionPending, onToggle }: DeviceCardProps) {
+export function DeviceCard({ device, roomName, isDataSourceDisconnected, isActionPending, onToggle }: DeviceCardProps) {
   const tileType = device.tile?.type;
 
   switch (tileType) {
@@ -30,7 +30,7 @@ export function DeviceCard({ device, roomName, isDataSourceConnected, isActionPe
         <SwitchDeviceCard
           device={device}
           roomName={roomName}
-          isDataSourceConnected={isDataSourceConnected}
+          isDataSourceDisconnected={isDataSourceDisconnected}
           isActionPending={isActionPending}
           onToggle={onToggle}
         />
