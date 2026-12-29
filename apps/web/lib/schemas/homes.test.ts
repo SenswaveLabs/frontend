@@ -12,7 +12,7 @@ const home = {
   name: 'Home',
   icon: 'home-outline',
   permissions: { manages: true, owns: false },
-  dataSource: { id: ids.dataSource, name: 'Broker' },
+  dataSources: [{ id: ids.dataSource, name: 'Broker' }],
   location: { latitude: 52.2, longitude: 21 },
   rooms: [{ id: ids.room, name: 'Kitchen', icon: 'bed-outline' }],
 };
@@ -26,15 +26,15 @@ describe('home schema', () => {
       dataSource: { id: ids.dataSource, name: 'Broker' },
       rooms: [{ id: ids.room, name: 'Kitchen' }],
     });
-    expect(homeDtoSchema.parse({ ...home, dataSource: null }).dataSource).toBeNull();
+    expect(homeDtoSchema.parse({ ...home, dataSources: [] }).dataSource).toBeNull();
   });
 
-  it('never exposes a data source state, even when an older backend sends it', () => {
-    const olderHome = { ...home, dataSource: { ...home.dataSource, state: 'Working' } };
+  it('maps the data source of a home in the list and never exposes a state', () => {
+    const homeWithState = { ...home, dataSources: [{ ...home.dataSources[0], state: 'Working' }] };
     const dataSource = { id: ids.dataSource, name: 'Broker' };
 
-    expect(homeDtoSchema.parse(olderHome).dataSource).toEqual(dataSource);
-    expect(getHomesResponseSchema.parse({ items: [olderHome] }).items[0]?.dataSource).toEqual(dataSource);
+    expect(homeDtoSchema.parse(homeWithState).dataSource).toEqual(dataSource);
+    expect(getHomesResponseSchema.parse({ items: [homeWithState] }).items[0]?.dataSource).toEqual(dataSource);
   });
 });
 
@@ -44,11 +44,12 @@ describe('home data source state schema', () => {
     ['Restarting', 'Restarting'],
     ['NotStarted', 'Disconnected'],
     ['Stopped', 'Disconnected'],
-  ])('maps the backend state %s to %s', (state, status) => {
-    expect(homeDataSourceStateSchema.parse({ id: ids.dataSource, state })).toEqual({ id: ids.dataSource, status });
+  ])('maps the general backend state %s to %s', (state, status) => {
+    const answer = { state, dataSources: [{ id: ids.dataSource, state }] };
+    expect(homeDataSourceStateSchema.parse(answer)).toEqual({ status });
   });
 
   it.each(['Empty', '', null, undefined])('treats the state %j as unknown instead of disconnected', (state) => {
-    expect(homeDataSourceStateSchema.parse({ id: ids.dataSource, state }).status).toBeNull();
+    expect(homeDataSourceStateSchema.parse({ state, dataSources: [] }).status).toBeNull();
   });
 });

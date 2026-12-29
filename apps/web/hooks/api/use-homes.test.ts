@@ -65,15 +65,15 @@ describe('home data source state', () => {
     expect(renderState(ids.home, ids.dataSource)).toMatchObject({ status: null, isLoading: true });
     expect(mocks.useSWR.mock.calls[0]?.[0]).toEqual(homeDataSourceStateKey(ids.home, ids.dataSource));
 
-    mockAnswer({ data: { id: ids.dataSource, status: 'Connected' } });
+    mockAnswer({ data: { status: 'Connected' } });
     expect(renderState(ids.home, ids.dataSource)).toMatchObject({ status: 'Connected', isLoading: false });
 
-    mockAnswer({ data: { id: ids.dataSource, status: null } });
+    mockAnswer({ data: { status: null } });
     expect(renderState(ids.home, ids.dataSource)).toMatchObject({ status: null, isLoading: false });
   });
 
   it('does not keep the last known status after a failed request', () => {
-    mockAnswer({ data: { id: ids.dataSource, status: 'Disconnected' }, error: new Error('Gateway timeout') });
+    mockAnswer({ data: { status: 'Disconnected' }, error: new Error('Gateway timeout') });
     expect(renderState(ids.home, ids.dataSource)).toMatchObject({ status: null, isLoading: false });
   });
 

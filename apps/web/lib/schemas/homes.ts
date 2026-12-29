@@ -15,14 +15,15 @@ export const homeDataSourceDtoSchema = z.object({
   name: z.string().nullable().optional(),
 });
 
-/** `status` is null when the backend does not know the state, which it sends as `Empty`. */
+/**
+ * `state` is the general state of all data sources of the home.
+ * `status` is null when the backend does not know the state, which it sends as `Empty`.
+ */
 export const homeDataSourceStateSchema = z
   .object({
-    id: z.string(),
     state: z.string().nullable().optional(),
   })
   .transform((data) => ({
-    id: data.id,
     status: data.state && data.state !== 'Empty' ? mapBackendStateToClientStatus(data.state) : null,
   }));
 
@@ -37,7 +38,7 @@ export const homeDtoSchema = z
     isOwner: z.boolean().optional(),
     canManage: z.boolean().optional(),
     permissions: managementPermissionsSchema.optional(),
-    dataSource: homeDataSourceDtoSchema.nullable().optional(),
+    dataSources: z.array(homeDataSourceDtoSchema).default([]),
     location: locationDtoSchema.nullable().optional(),
     rooms: z.array(roomDtoSchema).nullable().optional(),
   })
@@ -47,10 +48,11 @@ export const homeDtoSchema = z
     icon: data.icon ?? null,
     isOwner: data.permissions?.owns ?? data.isOwner ?? false,
     canManage: data.permissions?.manages ?? data.canManage ?? data.isOwner ?? false,
-    dataSource: data.dataSource
+    // The backend sends a list, but a home has at most one data source today.
+    dataSource: data.dataSources[0]
       ? {
-          id: data.dataSource.id,
-          name: data.dataSource.name ?? '',
+          id: data.dataSources[0].id,
+          name: data.dataSources[0].name ?? '',
         }
       : null,
     location: data.location ?? null,
