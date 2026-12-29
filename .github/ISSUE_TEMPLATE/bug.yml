@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in the web app or on the landing page does not work
+type: Bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove passwords, email addresses, broker addresses and the location of your home from text and screenshots.
+        For a security problem, open a [private report](https://github.com/SenswaveLabs/frontend/security/advisories/new) instead.
+  - type: dropdown
+    id: app
+    attributes:
+      label: Where
+      options:
+        - Web app
+        - Landing page
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: Name the page and copy the error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you found the bug by reading the code, say so and name the file.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      description: Add the window size if the problem is in the layout.
+      placeholder: Firefox 140 on Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Which version
+      options:
+        - Senswave website
+        - My own, from the Docker images
+        - My own, from source
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or browser console output
+      description: Optional. Drag files into this field.
