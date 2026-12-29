@@ -6,6 +6,8 @@ import { Card } from '@workspace/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@workspace/ui/empty';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/select';
 import { Skeleton } from '@workspace/ui/skeleton';
+import { Spinner } from '@workspace/ui/spinner';
+import { StatusBadge } from '@workspace/ui/status-badge';
 import { AlertCircle, Cpu, ExternalLink, FilterX, Home as HomeIcon, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +20,8 @@ import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { useLiveUpdates } from '@/components/providers/live-updates-provider';
 import { useDashboardDevices } from '@/hooks/api/use-dashboard-devices';
 import { useDeviceTileAction } from '@/hooks/api/use-device-tile-action';
+import { useHomeDataSourceState } from '@/hooks/api/use-homes';
+import { ClientStatus } from '@/lib/schemas/data-sources';
 
 const pageSize = 24;
 
@@ -117,7 +121,16 @@ export function DashboardClient() {
   }, [subscribeToLiveUpdates, initializedHomeId, currentHomeId, refresh]);
 
   const hasDataSource = Boolean(currentHome?.dataSource?.id);
-  const isDataSourceConnected = Boolean(hasDataSource && currentHome?.dataSource?.state === 'Connected');
+  const {
+    status: dataSourceStatus,
+    isLoading: isDataSourceStateLoading,
+    isRefreshing: isDataSourceStateRefreshing,
+    refresh: refreshDataSourceState,
+  } = useHomeDataSourceState(currentHome?.id, currentHome?.dataSource?.id);
+  // Only a known state blocks the controls. They stay usable while it is loading or unavailable.
+  const isDataSourceDisconnected =
+    !hasDataSource || (dataSourceStatus !== null && dataSourceStatus !== ClientStatus.Connected);
+  const isDataSourceStateUnavailable = hasDataSource && !isDataSourceStateLoading && dataSourceStatus === null;
   const canManageHome = Boolean(currentHome?.canManage || currentHome?.isOwner);
 
   const handleToggleAction = useCallback(
@@ -238,7 +251,18 @@ export function DashboardClient() {
       <PageHeader
         title={currentHome?.name ?? 'Dashboard'}
         description="Live device state and controls for the current home."
-        status={<LiveStatusIndicator onRefreshData={handleDataRefresh} />}
+        status={
+          <>
+            <LiveStatusIndicator onRefreshData={handleDataRefresh} />
+            {isDataSourceStateLoading && (
+              <StatusBadge
+                label="Checking Data Source..."
+                indicator
+                pulse
+              />
+            )}
+          </>
+        }
         actions={
           rooms.length > 0 && (
             <Select
@@ -283,13 +307,13 @@ export function DashboardClient() {
         />
       )}
 
-      {currentHome && hasDataSource && !isDataSourceConnected && (
+      {currentHome && hasDataSource && isDataSourceDisconnected && (
         <Alert variant="destructive">
           <AlertCircle />
           <AlertTitle>Data Source Disconnected</AlertTitle>
           <AlertDescription className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>
-              {`The Data Source "${currentHome.dataSource?.name}" is currently in state "${currentHome.dataSource?.state}". Device actions are temporarily disabled.`}
+              {`The Data Source "${currentHome.dataSource?.name}" is currently in state "${dataSourceStatus}". Device actions are temporarily disabled.`}
             </span>
             {canManageHome ? (
               <Link
@@ -306,6 +330,28 @@ export function DashboardClient() {
             ) : (
               <span className="text-xs opacity-80 shrink-0">Please contact a home administrator.</span>
             )}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {currentHome && isDataSourceStateUnavailable && (
+        <Alert>
+          <AlertCircle />
+          <AlertTitle>Data Source Status Unavailable</AlertTitle>
+          <AlertDescription className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>
+              {`The connection status of the Data Source "${currentHome.dataSource?.name}" is unavailable. You can still use device actions, but devices may not respond.`}
+            </span>
+            <Button
+              size="xs"
+              variant="outline"
+              className="min-h-11 text-foreground sm:min-h-0"
+              disabled={isDataSourceStateRefreshing}
+              onClick={() => void refreshDataSourceState()}
+            >
+              {isDataSourceStateRefreshing && <Spinner data-icon="inline-start" />}
+              Retry
+            </Button>
           </AlertDescription>
         </Alert>
       )}
@@ -415,7 +461,7 @@ export function DashboardClient() {
                 key={device.id}
                 device={device}
                 roomName={roomName}
-                isDataSourceConnected={isDataSourceConnected}
+                isDataSourceDisconnected={isDataSourceDisconnected}
                 isActionPending={isPending}
                 onToggle={handleToggleAction}
               />

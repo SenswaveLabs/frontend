@@ -24,14 +24,7 @@ export type LiveUpdateEffect =
   | { type: 'refresh-data-source-subscriptions'; dataSourceId: string }
   | { type: 'refresh-data-source-sessions'; dataSourceId: string }
   | { type: 'refresh-data-source-client'; dataSourceId: string }
-  | { type: 'refresh-current-home-for-data-source'; dataSourceId: string };
-
-export function shouldRefreshCurrentHomeForDataSource(
-  currentDataSourceId: string | null | undefined,
-  updatedDataSourceId: string,
-): boolean {
-  return Boolean(currentDataSourceId && currentDataSourceId === updatedDataSourceId);
-}
+  | { type: 'refresh-home-data-source-state'; dataSourceId: string };
 
 export function getLiveUpdateEffects(event: LiveUpdateEvent, currentHomeId: string | null): LiveUpdateEffect[] {
   switch (event.updateType) {
@@ -51,7 +44,13 @@ export function getLiveUpdateEffects(event: LiveUpdateEvent, currentHomeId: stri
       return [{ type: 'refresh-home-invitations', homeId: event.homeId }];
     case 'homeDataSourceUpdate':
       return event.homeId === currentHomeId
-        ? [{ type: 'refresh-home-data-source', homeId: event.homeId, dataSourceId: event.dataSourceId }]
+        ? [
+            { type: 'refresh-home-data-source', homeId: event.homeId, dataSourceId: event.dataSourceId },
+            // After a removal the event names the old data source, which has no state in this home any more.
+            ...(event.dataSourceId && event.change !== 'Deleted'
+              ? [{ type: 'refresh-home-data-source-state' as const, dataSourceId: event.dataSourceId }]
+              : []),
+          ]
         : [];
     case 'devicesTopologyUpdate':
       return [
@@ -127,7 +126,7 @@ export function getLiveUpdateEffects(event: LiveUpdateEvent, currentHomeId: stri
     case 'dataSourceStateUpdate':
       return [
         { type: 'refresh-data-source-client', dataSourceId: event.dataSourceId },
-        { type: 'refresh-current-home-for-data-source', dataSourceId: event.dataSourceId },
+        { type: 'refresh-home-data-source-state', dataSourceId: event.dataSourceId },
       ];
   }
 }

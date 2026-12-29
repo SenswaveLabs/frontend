@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import useSWR, { mutate as globalMutate } from 'swr';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/errors';
+import { homeDetailsKey, isHomesListKey } from '@/lib/api/home-keys';
 import { currentHomeIdResponseSchema, HomeDto, homeDtoSchema } from '@/lib/schemas/homes';
 import { getCurrentCoordinates } from '@/lib/utils/geolocation';
 import { useAuthStore } from '@/stores/auth';
@@ -39,7 +40,7 @@ export function CurrentHomeProvider({ children }: { children: React.ReactNode })
   const isInitializedRef = useRef<boolean>(false);
 
   // Maintain full details of currentHome via SWR
-  const swrKey = isAuthenticated && currentHomeId ? `/api/v1/homes/${currentHomeId}` : null;
+  const swrKey = isAuthenticated && currentHomeId ? homeDetailsKey(currentHomeId) : null;
   const {
     data: currentHome,
     error: homeDetailsError,
@@ -118,9 +119,9 @@ export function CurrentHomeProvider({ children }: { children: React.ReactNode })
       setSwitchingHomeId(homeId);
 
       try {
-        const fetchedHome = await apiClient.get(`/api/v1/homes/${homeId}`, homeDtoSchema);
+        const fetchedHome = await apiClient.get(homeDetailsKey(homeId), homeDtoSchema);
         // Pre-populate SWR cache for selected home
-        void globalMutate(`/api/v1/homes/${homeId}`, fetchedHome, false);
+        void globalMutate(homeDetailsKey(homeId), fetchedHome, false);
 
         setCurrentHomeId(homeId);
         setError(null);
@@ -139,7 +140,7 @@ export function CurrentHomeProvider({ children }: { children: React.ReactNode })
   const refreshCurrentHome = useCallback(async () => {
     if (currentHomeId) {
       setError(null);
-      await globalMutate(`/api/v1/homes/${currentHomeId}`);
+      await globalMutate(homeDetailsKey(currentHomeId));
     } else {
       await initializeCurrentHome();
     }
@@ -147,8 +148,8 @@ export function CurrentHomeProvider({ children }: { children: React.ReactNode })
 
   const revokeHomeAccess = useCallback(
     async (homeId: string) => {
-      void globalMutate(`/api/v1/homes/${homeId}`, undefined, false);
-      void globalMutate((key) => typeof key === 'string' && key.startsWith('/api/v1/homes?'));
+      void globalMutate(homeDetailsKey(homeId), undefined, false);
+      void globalMutate(isHomesListKey);
       void globalMutate(
         (key) =>
           typeof key === 'string' &&
@@ -174,7 +175,7 @@ export function CurrentHomeProvider({ children }: { children: React.ReactNode })
 
   const notifyHomeDeletedOrLeft = useCallback(
     async (homeId: string) => {
-      void globalMutate(`/api/v1/homes/${homeId}`, null, false);
+      void globalMutate(homeDetailsKey(homeId), null, false);
       if (homeId === currentHomeId) {
         clearCurrentHome();
         await initializeCurrentHome();

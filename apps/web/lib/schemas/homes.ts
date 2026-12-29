@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ClientStatus, mapBackendStateToClientStatus } from './data-sources';
+import { mapBackendStateToClientStatus } from './data-sources';
 
 import { managementPermissionsSchema } from './permissions';
 import { roomDtoSchema } from './rooms';
@@ -13,8 +13,19 @@ export const locationDtoSchema = z.object({
 export const homeDataSourceDtoSchema = z.object({
   id: z.string().optional(),
   name: z.string().nullable().optional(),
-  state: z.string().nullable().optional(),
 });
+
+/**
+ * `state` is the general state of all data sources of the home.
+ * `status` is null when the backend does not know the state, which it sends as `Empty`.
+ */
+export const homeDataSourceStateSchema = z
+  .object({
+    state: z.string().nullable().optional(),
+  })
+  .transform((data) => ({
+    status: data.state && data.state !== 'Empty' ? mapBackendStateToClientStatus(data.state) : null,
+  }));
 
 export const homeRoomDtoSchema = roomDtoSchema;
 
@@ -23,11 +34,11 @@ export const homeDtoSchema = z
     id: z.string(),
     name: z.string(),
     icon: z.string().nullable().optional(),
-    // `GET v1/homes/{id}` sends flat flags, `GET v2/homes` sends a permissions object.
+    // `v1/homes` sends flat flags, `v2/homes` sends a permissions object.
     isOwner: z.boolean().optional(),
     canManage: z.boolean().optional(),
     permissions: managementPermissionsSchema.optional(),
-    dataSource: homeDataSourceDtoSchema.nullable().optional(),
+    dataSources: z.array(homeDataSourceDtoSchema).default([]),
     location: locationDtoSchema.nullable().optional(),
     rooms: z.array(roomDtoSchema).nullable().optional(),
   })
@@ -37,11 +48,11 @@ export const homeDtoSchema = z
     icon: data.icon ?? null,
     isOwner: data.permissions?.owns ?? data.isOwner ?? false,
     canManage: data.permissions?.manages ?? data.canManage ?? data.isOwner ?? false,
-    dataSource: data.dataSource
+    // The backend sends a list, but a home has at most one data source today.
+    dataSource: data.dataSources[0]
       ? {
-          id: data.dataSource.id,
-          name: data.dataSource.name ?? '',
-          state: mapBackendStateToClientStatus(data.dataSource.state),
+          id: data.dataSources[0].id,
+          name: data.dataSources[0].name ?? '',
         }
       : null,
     location: data.location ?? null,
@@ -110,14 +121,9 @@ export const currentHomeIdResponseSchema = z.object({
   id: z.string(),
 });
 
-export interface DataSourceDto {
-  id?: string;
-  name: string;
-  state: ClientStatus;
-}
-
 export type LocationDto = z.infer<typeof locationDtoSchema>;
 export type HomeDataSourceDto = z.infer<typeof homeDataSourceDtoSchema>;
+export type HomeDataSourceState = z.infer<typeof homeDataSourceStateSchema>;
 export type HomeRoomDto = z.infer<typeof homeRoomDtoSchema>;
 export type HomeDto = z.infer<typeof homeDtoSchema>;
 export type HomeV2Dto = HomeDto;

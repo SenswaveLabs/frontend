@@ -5,6 +5,7 @@ import { Button, buttonVariants } from '@workspace/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@workspace/ui/card';
 import { Skeleton } from '@workspace/ui/skeleton';
 import { Spinner } from '@workspace/ui/spinner';
+import { StatusBadge } from '@workspace/ui/status-badge';
 import { CheckCircle2, ExternalLink, LogOut, MapPin, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -19,10 +20,9 @@ import { ReadOnlyMap } from '@/components/homes/readonly-map';
 import { PageHeader } from '@/components/patterns/page-header';
 import { useCurrentHome } from '@/components/providers/current-home-provider';
 import { RoomsCard } from '@/components/rooms/rooms-card';
-import { useHome } from '@/hooks/api/use-homes';
+import { useHome, useHomeDataSourceState } from '@/hooks/api/use-homes';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import { getHomeIconComponent } from '@/lib/icons';
-import { ClientStatus } from '@/lib/schemas/data-sources';
 
 export function HomeDetailsClient() {
   const router = useRouter();
@@ -35,6 +35,10 @@ export function HomeDetailsClient() {
   const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
 
   const { home, isLoading, refresh } = useHome(id);
+  const { status: dataSourceStatus, isLoading: isDataSourceStateLoading } = useHomeDataSourceState(
+    home?.id,
+    home?.dataSource?.id,
+  );
   const HomeIcon = getHomeIconComponent(home?.icon);
 
   const isCurrentHomeMatch = id === currentHome?.id;
@@ -173,15 +177,16 @@ export function HomeDetailsClient() {
               )}
             </div>
 
-            {isLoading ? (
+            {isLoading || home?.dataSource?.id ? (
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Status</span>
-                <Skeleton className="h-5 w-24" />
-              </div>
-            ) : home?.dataSource?.state ? (
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Status</span>
-                <ClientStatusBadge status={home.dataSource.state as ClientStatus} />
+                {isLoading || isDataSourceStateLoading ? (
+                  <Skeleton className="h-5 w-24" />
+                ) : dataSourceStatus ? (
+                  <ClientStatusBadge status={dataSourceStatus} />
+                ) : (
+                  <StatusBadge label="Status unavailable" />
+                )}
               </div>
             ) : null}
           </CardContent>

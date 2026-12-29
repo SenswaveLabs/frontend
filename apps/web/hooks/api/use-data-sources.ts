@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import useSWR, { mutate as globalMutate } from 'swr';
 import { z } from 'zod';
+import { resetHomeDataSourceState } from '@/hooks/api/use-homes';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/errors';
 import {
@@ -293,6 +294,7 @@ export function useDataSourceClientActions(brokerId: string) {
         credentials,
         voidSchema,
       );
+      resetHomeDataSourceState(brokerId);
     } catch (err) {
       const apiErr =
         err instanceof ApiError ? err : new ApiError(0, err instanceof Error ? err.message : 'Failed to start client');
@@ -308,6 +310,7 @@ export function useDataSourceClientActions(brokerId: string) {
     setError(null);
     try {
       await apiClient.delete(`/api/v1/datasources/brokers/${brokerId}/clients`, voidSchema);
+      resetHomeDataSourceState(brokerId);
     } catch (err) {
       const apiErr =
         err instanceof ApiError ? err : new ApiError(0, err instanceof Error ? err.message : 'Failed to stop client');
@@ -328,6 +331,7 @@ export function useDataSourceClientActions(brokerId: string) {
         {},
         voidSchema,
       );
+      resetHomeDataSourceState(brokerId);
     } catch (err) {
       const apiErr =
         err instanceof ApiError
