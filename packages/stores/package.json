@@ -4,7 +4,7 @@
   "dependencies": {
     "@workspace/types": "workspace:*",
     "@workspace/utils": "workspace:*",
-    "zustand": "5.0.15"
+    "zustand": "5.0.16"
   },
   "devDependencies": {
     "@workspace/typescript-config": "workspace:*",

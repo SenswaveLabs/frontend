@@ -2,11 +2,11 @@
   "name": "senswave-frontend",
   "version": "0.0.1",
   "devDependencies": {
-    "@biomejs/biome": "2.5.11",
+    "@biomejs/biome": "2.5.15",
     "@workspace/typescript-config": "workspace:*",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "syncpack": "15.3.3",
-    "turbo": "2.10.12",
+    "syncpack": "15.3.5",
+    "turbo": "2.10.13",
     "typescript": "7.0.2"
   },
   "engines": {
