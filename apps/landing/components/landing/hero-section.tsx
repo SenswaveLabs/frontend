@@ -71,6 +71,7 @@ function HeroSection() {
           <PhoneMockup
             src="/screen-1.webp"
             alt="Senswave dashboard showing rooms and connected devices"
+            theme="dark"
             sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
             priority
             className="w-[140px] transition-transform duration-300 group-hover:-translate-y-1 sm:w-[195px] lg:w-[210px] xl:w-[230px]"
@@ -85,6 +86,7 @@ function HeroSection() {
           <PhoneMockup
             src="/screen-2.webp"
             alt="Senswave device control with a color wheel and power control"
+            theme="dark"
             sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
             priority
             className="w-[140px] transition-transform duration-300 group-hover:-translate-y-1 sm:w-[195px] lg:w-[210px] xl:w-[230px]"

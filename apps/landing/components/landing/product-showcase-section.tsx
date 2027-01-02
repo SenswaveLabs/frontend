@@ -12,6 +12,7 @@ interface ProductView {
   description: string;
   highlights: string[];
   image: string;
+  imageTheme: 'dark' | 'light';
   alt: string;
 }
 
@@ -27,6 +28,7 @@ const defaultView: ProductView = {
     'Works with your own local or cloud MQTT broker',
   ],
   image: '/screen-1.webp',
+  imageTheme: 'dark',
   alt: 'Senswave home overview with rooms and connected device cards',
 };
 
@@ -45,6 +47,7 @@ const productViews: ProductView[] = [
       'Direct bi-directional state updates with instant tactile response',
     ],
     image: '/screen-2.webp',
+    imageTheme: 'dark',
     alt: 'Senswave device control with a color wheel and power control',
   },
   {
@@ -60,6 +63,7 @@ const productViews: ProductView[] = [
       'Enable or pause each automation with one switch',
     ],
     image: '/screen-3.webp',
+    imageTheme: 'light',
     alt: 'Senswave automation list with four enabled automations',
   },
   {
@@ -71,6 +75,7 @@ const productViews: ProductView[] = [
     description: 'Invite people to your home and choose whether they can view, control or manage it.',
     highlights: ['Invite by email with view, control or manage access', 'Change or remove access at any time'],
     image: '/screen-4.webp',
+    imageTheme: 'light',
     alt: 'Senswave home settings with the people who have access to the home',
   },
 ];
@@ -192,6 +197,7 @@ function ProductShowcaseSection() {
             <PhoneMockup
               src={currentView.image}
               alt={currentView.alt}
+              theme={currentView.imageTheme}
               sizes="(max-width: 640px) 170px, (max-width: 1024px) 210px, 230px"
               priority={activeStep === 0}
               className="w-[170px] sm:w-[210px] lg:w-[230px]"
