@@ -35,7 +35,7 @@ The homepage follows five blocks: product promise, capability contract, maker jo
 
 ## Product imagery
 
-The four existing Android screenshots in `public/screen-1.webp` through `public/screen-4.webp` are the approved product evidence supplied by the repository. They are not generated marketing art and remain unmodified. The hero prioritizes the two first-viewport images; the full product sequence loads responsively below the fold.
+The four existing Android screenshots in `public/screen-1.webp` through `public/screen-4.webp` are the approved product evidence supplied by the repository. They are not generated marketing art and remain unmodified. The phone frame (`components/landing/phone-mockup.tsx`) follows the Google Play graphics: a thin warm frame, moderate corners, and the whole screenshot including the status bar. The hero prioritizes the two first-viewport images; the full product sequence loads responsively below the fold.
 
 ## Accessibility and motion
 
