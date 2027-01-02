@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { useState } from 'react';
+import PhoneMockup from './phone-mockup';
 
 interface ProductView {
   id: string;
@@ -189,26 +189,13 @@ function ProductShowcaseSection() {
 
           {/* Right Column: Phone Mockup */}
           <div className="flex justify-center lg:col-span-5">
-            <div className="relative aspect-[646/1440] w-[170px] sm:w-[210px] lg:w-[230px] rounded-[2.2rem] sm:rounded-[2.6rem] bg-zinc-950 p-2 sm:p-2.5 ring-1 ring-white/10 shadow-2xl shadow-black/40 border border-zinc-800">
-              {/* Top speaker / sensor notch */}
-              <div
-                className="pointer-events-none absolute top-2.5 sm:top-3 left-1/2 z-20 -translate-x-1/2 h-2.5 w-14 sm:h-3 sm:w-18 rounded-full bg-zinc-900/95 ring-1 ring-white/10 flex items-center justify-center"
-                aria-hidden="true"
-              >
-                <div className="size-1 sm:size-1.5 rounded-full bg-zinc-800 ring-1 ring-zinc-700" />
-              </div>
-              {/* Screen frame */}
-              <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] sm:rounded-[1.9rem] bg-black">
-                <Image
-                  src={currentView.image}
-                  fill
-                  alt={currentView.alt}
-                  priority={activeStep === 0}
-                  className="object-cover"
-                  sizes="(max-width: 640px) 170px, (max-width: 1024px) 210px, 230px"
-                />
-              </div>
-            </div>
+            <PhoneMockup
+              src={currentView.image}
+              alt={currentView.alt}
+              sizes="(max-width: 640px) 170px, (max-width: 1024px) 210px, 230px"
+              priority={activeStep === 0}
+              className="w-[170px] sm:w-[210px] lg:w-[230px]"
+            />
           </div>
         </div>
       </div>

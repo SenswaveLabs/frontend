@@ -1,8 +1,8 @@
 import { Button } from '@workspace/ui/button';
 import { ArrowUpRightIcon } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { config } from '@/lib/config';
+import PhoneMockup from './phone-mockup';
 
 const googlePlayUrl = 'https://play.google.com/store/apps/details?id=com.develite.senswave';
 
@@ -68,26 +68,13 @@ function HeroSection() {
       <div className="relative flex items-start justify-center gap-4 sm:gap-6 pt-6 sm:pt-10 lg:col-span-6 lg:justify-end lg:pt-0">
         {/* Phone 1: Home overview */}
         <figure className="group relative flex flex-col items-center">
-          <div className="relative aspect-[646/1440] w-[140px] sm:w-[195px] lg:w-[210px] xl:w-[230px] rounded-[2rem] sm:rounded-[2.5rem] bg-zinc-950 p-2 sm:p-2.5 ring-1 ring-white/10 shadow-2xl shadow-black/40 border border-zinc-800 transition-transform duration-300 group-hover:-translate-y-1">
-            {/* Top speaker / sensor notch */}
-            <div
-              className="pointer-events-none absolute top-2.5 sm:top-3 left-1/2 z-20 -translate-x-1/2 h-2.5 w-14 sm:h-3 sm:w-18 rounded-full bg-zinc-900/95 ring-1 ring-white/10 flex items-center justify-center"
-              aria-hidden="true"
-            >
-              <div className="size-1 sm:size-1.5 rounded-full bg-zinc-800 ring-1 ring-zinc-700" />
-            </div>
-            {/* Screen frame */}
-            <div className="relative h-full w-full overflow-hidden rounded-[1.4rem] sm:rounded-[1.8rem] bg-black">
-              <Image
-                src="/screen-1.webp"
-                fill
-                alt="Senswave dashboard showing rooms and connected devices"
-                className="object-cover"
-                priority
-                sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
-              />
-            </div>
-          </div>
+          <PhoneMockup
+            src="/screen-1.webp"
+            alt="Senswave dashboard showing rooms and connected devices"
+            sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
+            priority
+            className="w-[140px] transition-transform duration-300 group-hover:-translate-y-1 sm:w-[195px] lg:w-[210px] xl:w-[230px]"
+          />
           <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
             01 · Home overview
           </figcaption>
@@ -95,26 +82,13 @@ function HeroSection() {
 
         {/* Phone 2: Device control (staggered) */}
         <figure className="group relative flex flex-col items-center translate-y-6 sm:translate-y-10 lg:translate-y-12">
-          <div className="relative aspect-[646/1440] w-[140px] sm:w-[195px] lg:w-[210px] xl:w-[230px] rounded-[2rem] sm:rounded-[2.5rem] bg-zinc-950 p-2 sm:p-2.5 ring-1 ring-white/10 shadow-2xl shadow-black/40 border border-zinc-800 transition-transform duration-300 group-hover:-translate-y-1">
-            {/* Top speaker / sensor notch */}
-            <div
-              className="pointer-events-none absolute top-2.5 sm:top-3 left-1/2 z-20 -translate-x-1/2 h-2.5 w-14 sm:h-3 sm:w-18 rounded-full bg-zinc-900/95 ring-1 ring-white/10 flex items-center justify-center"
-              aria-hidden="true"
-            >
-              <div className="size-1 sm:size-1.5 rounded-full bg-zinc-800 ring-1 ring-zinc-700" />
-            </div>
-            {/* Screen frame */}
-            <div className="relative h-full w-full overflow-hidden rounded-[1.4rem] sm:rounded-[1.8rem] bg-black">
-              <Image
-                src="/screen-2.webp"
-                fill
-                alt="Senswave device control with a color wheel and power control"
-                className="object-cover"
-                priority
-                sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
-              />
-            </div>
-          </div>
+          <PhoneMockup
+            src="/screen-2.webp"
+            alt="Senswave device control with a color wheel and power control"
+            sizes="(max-width: 640px) 140px, (max-width: 1024px) 195px, 230px"
+            priority
+            className="w-[140px] transition-transform duration-300 group-hover:-translate-y-1 sm:w-[195px] lg:w-[210px] xl:w-[230px]"
+          />
           <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
             02 · Device control
           </figcaption>
